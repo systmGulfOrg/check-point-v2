@@ -23,7 +23,10 @@ Future<void> _pump(WidgetTester tester, String status) => tester.pumpWidget(
     designSize: const Size(390, 844),
     builder: (_, _) => MaterialApp(
       home: Scaffold(
-        body: LeaveRequestCardWidget(request: _request(status), onDelete: () {}),
+        body: LeaveRequestCardWidget(
+          request: _request(status),
+          onDelete: () {},
+        ),
       ),
     ),
   ),
@@ -37,7 +40,12 @@ void main() {
       for (final s in ['Pending', 'PendingHR', 'pendingManager']) {
         expect(isPendingLeaveStatus(s), isTrue, reason: s);
       }
-      for (final s in ['Approved', 'Rejected', 'RejectedByManager', 'Cancelled']) {
+      for (final s in [
+        'Approved',
+        'Rejected',
+        'RejectedByManager',
+        'Cancelled',
+      ]) {
         expect(isPendingLeaveStatus(s), isFalse, reason: s);
       }
     });

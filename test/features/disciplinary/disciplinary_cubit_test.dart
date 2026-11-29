@@ -13,16 +13,14 @@ class _FakeDisciplinaryRepo implements DisciplinaryRepo {
   @override
   Future<ApiResult<DisciplinarySummaryModel>> getMyViolations({
     String? month,
-  }) async =>
-      summaryResult;
+  }) async => summaryResult;
 
   @override
   Future<ApiResult<void>> submitAppeal({
     required String violationId,
     required String reason,
     List<String> attachments = const [],
-  }) async =>
-      const ApiResult.success(null);
+  }) async => const ApiResult.success(null);
 
   @override
   Future<ApiResult<List<DisciplinaryRuleModel>>> getRulesMatrix() async =>
@@ -33,19 +31,18 @@ class _FakeDisciplinaryRepo implements DisciplinaryRepo {
     required String employeeId,
     required String ruleId,
     String? date,
-  }) async =>
-      const ApiResult.success(
-        DisciplinaryPreviewModel(
-          occurrenceIndex: 1,
-          penaltyType: 'FRACTION_OF_DAY',
-          penaltyValue: 0.5,
-          deductedDays: 0.5,
-          calculatedAmount: 100.0,
-          requiresAdminReview: false,
-          dayWage: 200.0,
-          labelAr: 'خصم نصف يوم (0.5)',
-        ),
-      );
+  }) async => const ApiResult.success(
+    DisciplinaryPreviewModel(
+      occurrenceIndex: 1,
+      penaltyType: 'FRACTION_OF_DAY',
+      penaltyValue: 0.5,
+      deductedDays: 0.5,
+      calculatedAmount: 100.0,
+      requiresAdminReview: false,
+      dayWage: 200.0,
+      labelAr: 'خصم نصف يوم (0.5)',
+    ),
+  );
 
   @override
   Future<ApiResult<void>> recordViolation({
@@ -53,8 +50,7 @@ class _FakeDisciplinaryRepo implements DisciplinaryRepo {
     required String ruleId,
     String? violationDate,
     String? notes,
-  }) async =>
-      const ApiResult.success(null);
+  }) async => const ApiResult.success(null);
 
   @override
   Future<ApiResult<List<DisciplinaryViolationModel>>> listViolations({
@@ -62,8 +58,7 @@ class _FakeDisciplinaryRepo implements DisciplinaryRepo {
     String? status,
     int? index,
     int? itemCount,
-  }) async =>
-      const ApiResult.success([]);
+  }) async => const ApiResult.success([]);
 }
 
 void main() {

@@ -113,7 +113,9 @@ class PointsHistoryItemCardWidget extends StatelessWidget {
             hSpace(6),
             Text(
               item.cancelReasonKey!.tr(context: context),
-              style: AppTextStyles.font12Medium.copyWith(color: AppColors.success),
+              style: AppTextStyles.font12Medium.copyWith(
+                color: AppColors.success,
+              ),
             ),
           ],
           hSpace(8),

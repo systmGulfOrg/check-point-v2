@@ -4,10 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:check_point_v2/core/core.dart';
 
 class AdminCustomerVisitActionBadgeWidget extends StatelessWidget {
-  const AdminCustomerVisitActionBadgeWidget({
-    super.key,
-    required this.action,
-  });
+  const AdminCustomerVisitActionBadgeWidget({super.key, required this.action});
 
   final String action;
 

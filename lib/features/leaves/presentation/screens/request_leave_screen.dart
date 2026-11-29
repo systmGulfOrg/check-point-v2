@@ -177,9 +177,7 @@ class _RequestLeaveScreenState extends State<RequestLeaveScreen> {
         if (_startDate!.isBefore(probationEnd)) {
           CustomSnackBar.showError(
             context,
-            message: 'leaves.probationPeriodCannotRequest'.tr(
-              context: context,
-            ),
+            message: 'leaves.probationPeriodCannotRequest'.tr(context: context),
           );
           return;
         }

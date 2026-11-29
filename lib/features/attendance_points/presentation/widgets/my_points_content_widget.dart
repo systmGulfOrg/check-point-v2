@@ -11,10 +11,7 @@ import 'points_balances_grid_widget.dart';
 import 'points_level_progress_card_widget.dart';
 
 class MyPointsContentWidget extends StatelessWidget {
-  const MyPointsContentWidget({
-    super.key,
-    required this.summary,
-  });
+  const MyPointsContentWidget({super.key, required this.summary});
 
   final PointsSummaryModel summary;
 

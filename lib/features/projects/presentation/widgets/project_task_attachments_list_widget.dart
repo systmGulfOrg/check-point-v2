@@ -54,10 +54,7 @@ class ProjectTaskAttachmentsListWidget extends StatelessWidget {
               Icons.insert_drive_file_outlined,
               color: AppColors.brandPrimary,
             ),
-            title: Text(
-              fileName,
-              style: AppTextStyles.font14Bold,
-            ),
+            title: Text(fileName, style: AppTextStyles.font14Bold),
             subtitle: fileSize != null
                 ? Text(
                     '${(fileSize / 1024).toStringAsFixed(1)} KB',

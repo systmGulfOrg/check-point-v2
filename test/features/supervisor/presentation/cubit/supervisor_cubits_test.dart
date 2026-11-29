@@ -266,37 +266,58 @@ void main() {
       },
     );
 
-    test('SupervisorLeaveRequestsCubit revokes an approved leave and reloads', () async {
-      final repo = _FakeSupervisorLeaveRequestsRepo();
-      final cubit = SupervisorLeaveRequestsCubit(
-        leaveRequestsRepo: repo,
-        sessionStorage: _FakeAuthSessionStorage(),
-      );
+    test(
+      'SupervisorLeaveRequestsCubit revokes an approved leave and reloads',
+      () async {
+        final repo = _FakeSupervisorLeaveRequestsRepo();
+        final cubit = SupervisorLeaveRequestsCubit(
+          leaveRequestsRepo: repo,
+          sessionStorage: _FakeAuthSessionStorage(),
+        );
 
-      final ok = await cubit.revokeRequest('ulid-1', 'Employee came back early');
+        final ok = await cubit.revokeRequest(
+          'ulid-1',
+          'Employee came back early',
+        );
 
-      expect(ok, isTrue);
-      expect(repo.revoked.single, ('ulid-1', 'Employee came back early'));
-      expect(cubit.state, isA<SupervisorLeaveRequestsSuccess>());
-    });
+        expect(ok, isTrue);
+        expect(repo.revoked.single, ('ulid-1', 'Employee came back early'));
+        expect(cubit.state, isA<SupervisorLeaveRequestsSuccess>());
+      },
+    );
 
-    test('SupervisorLeaveRequestsCubit surfaces the revoke error key', () async {
-      final repo = _FakeSupervisorLeaveRequestsRepo()
-        ..revokeFailure = const ApiFailure(messageKey: 'leaves.revoke.errors.ended');
-      final cubit = SupervisorLeaveRequestsCubit(
-        leaveRequestsRepo: repo,
-        sessionStorage: _FakeAuthSessionStorage(),
-      );
-      final states = <SupervisorLeaveRequestsState>[];
-      final sub = cubit.stream.listen(states.add);
+    test(
+      'SupervisorLeaveRequestsCubit surfaces the revoke error key',
+      () async {
+        final repo = _FakeSupervisorLeaveRequestsRepo()
+          ..revokeFailure = const ApiFailure(
+            messageKey: 'leaves.revoke.errors.ended',
+          );
+        final cubit = SupervisorLeaveRequestsCubit(
+          leaveRequestsRepo: repo,
+          sessionStorage: _FakeAuthSessionStorage(),
+        );
+        final states = <SupervisorLeaveRequestsState>[];
+        final sub = cubit.stream.listen(states.add);
 
-      final ok = await cubit.revokeRequest('ulid-1', 'Employee came back early');
-      await Future<void>.delayed(Duration.zero);
-      await sub.cancel();
+        final ok = await cubit.revokeRequest(
+          'ulid-1',
+          'Employee came back early',
+        );
+        await Future<void>.delayed(Duration.zero);
+        await sub.cancel();
 
-      expect(ok, isFalse);
-      expect(states, contains(const SupervisorLeaveRequestsState.error('leaves.revoke.errors.ended')));
-    });
+        expect(ok, isFalse);
+        expect(
+          states,
+          contains(
+            const SupervisorLeaveRequestsState.error(
+              'leaves.revoke.errors.ended',
+            ),
+          ),
+        );
+      },
+    );
 
     test('SupervisorTasksCubit loads and adds task', () async {
       final repo = _FakeSupervisorTasksRepo();

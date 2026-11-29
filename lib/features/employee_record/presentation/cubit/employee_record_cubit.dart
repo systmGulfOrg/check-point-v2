@@ -26,14 +26,20 @@ class EmployeeRecordCubit extends SafeCubit<EmployeeRecordState> {
     if (forMonth != null) month = DateTime(forMonth.year, forMonth.month);
     emit(EmployeeRecordState.loading(month));
     final requested = month;
-    final result = await recordRepo.getMonth(employeeId: employeeId, month: requested);
+    final result = await recordRepo.getMonth(
+      employeeId: employeeId,
+      month: requested,
+    );
     result.when(
-      success: (record) => safeEmit(EmployeeRecordState.success(record, requested)),
-      failure: (f) => safeEmit(EmployeeRecordState.error(f.messageKey, requested)),
+      success: (record) =>
+          safeEmit(EmployeeRecordState.success(record, requested)),
+      failure: (f) =>
+          safeEmit(EmployeeRecordState.error(f.messageKey, requested)),
     );
   }
 
-  Future<void> previousMonth() => load(forMonth: DateTime(month.year, month.month - 1));
+  Future<void> previousMonth() =>
+      load(forMonth: DateTime(month.year, month.month - 1));
 
   Future<void> nextMonth() async {
     if (!canGoNext) return;

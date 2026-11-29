@@ -198,8 +198,9 @@ class AdminPermitRulesContentWidget extends StatelessWidget {
                     height: 20.r,
                     child: const CircularProgressIndicator.adaptive(
                       strokeWidth: 2,
-                      valueColor:
-                          AlwaysStoppedAnimation<Color>(AppColors.white),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.white,
+                      ),
                     ),
                   )
                 : Text(

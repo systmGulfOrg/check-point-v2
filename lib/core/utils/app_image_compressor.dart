@@ -19,17 +19,24 @@ class AppImageCompressor {
 
   /// The native JPEG encoder. Replaced in tests, where no plugin is available.
   @visibleForTesting
-  static Future<Uint8List> Function(Uint8List bytes, int maxDimension, int quality)
-      encodeJpeg = _pluginEncodeJpeg;
+  static Future<Uint8List> Function(
+    Uint8List bytes,
+    int maxDimension,
+    int quality,
+  )
+  encodeJpeg = _pluginEncodeJpeg;
 
-  static Future<Uint8List> _pluginEncodeJpeg(Uint8List bytes, int maxDimension, int quality) =>
-      FlutterImageCompress.compressWithList(
-        bytes,
-        minWidth: maxDimension,
-        minHeight: maxDimension,
-        quality: quality,
-        format: CompressFormat.jpeg,
-      );
+  static Future<Uint8List> _pluginEncodeJpeg(
+    Uint8List bytes,
+    int maxDimension,
+    int quality,
+  ) => FlutterImageCompress.compressWithList(
+    bytes,
+    minWidth: maxDimension,
+    minHeight: maxDimension,
+    quality: quality,
+    format: CompressFormat.jpeg,
+  );
 
   static Future<String?> compressAndEncodeBase64(
     Uint8List bytes, {

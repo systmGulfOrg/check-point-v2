@@ -45,7 +45,9 @@ class DisciplinarySummaryCardWidget extends StatelessWidget {
                           ? Icons.gavel_rounded
                           : Icons.verified_user_rounded,
                       size: 20.r,
-                      color: hasViolations ? AppColors.error : AppColors.success,
+                      color: hasViolations
+                          ? AppColors.error
+                          : AppColors.success,
                     ),
                   ),
                   wSpace(10),

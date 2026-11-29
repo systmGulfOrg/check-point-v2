@@ -1,6 +1,5 @@
 import 'package:check_point_v2/core/core.dart';
 
-
 import '../../data/models/points_exchange_model.dart';
 import '../../data/repos/attendance_points_repo.dart';
 import 'exchange_state.dart';

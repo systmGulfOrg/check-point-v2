@@ -5,10 +5,7 @@ import 'package:check_point_v2/core/core.dart';
 import '../cubit/disciplinary_cubit.dart';
 
 class DisciplinaryMonthPickerWidget extends StatelessWidget {
-  const DisciplinaryMonthPickerWidget({
-    super.key,
-    required this.cubit,
-  });
+  const DisciplinaryMonthPickerWidget({super.key, required this.cubit});
 
   final DisciplinaryCubit cubit;
 
@@ -29,8 +26,9 @@ class DisciplinaryMonthPickerWidget extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              DateFormat.yMMMM(context.locale.toString())
-                  .format(cubit.currentMonth),
+              DateFormat.yMMMM(
+                context.locale.toString(),
+              ).format(cubit.currentMonth),
               textAlign: TextAlign.center,
               style: AppTextStyles.font16Bold,
             ),

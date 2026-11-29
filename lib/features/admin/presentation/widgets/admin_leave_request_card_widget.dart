@@ -37,7 +37,8 @@ class AdminLeaveRequestCardWidget extends StatelessWidget {
         hasDirectManager &&
         rawModel?.managerActionAt == null &&
         (statusLower == 'pending' || statusLower == 'pendingmanager');
-    final isAwaitingSecondManager = rawModel?.awaitingSecondManager == true ||
+    final isAwaitingSecondManager =
+        rawModel?.awaitingSecondManager == true ||
         (rawModel?.secondManagerId != null &&
             rawModel!.secondManagerId!.isNotEmpty &&
             rawModel?.secondManagerActionAt == null &&

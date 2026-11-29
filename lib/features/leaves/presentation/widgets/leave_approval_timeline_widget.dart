@@ -76,7 +76,8 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
       secondManagerActionAt: request.secondManagerActionAt != null
           ? AppDateFormatter.formatDate(request.secondManagerActionAt!)
           : null,
-      awaitingSecondManager: request.awaitingSecondManager ??
+      awaitingSecondManager:
+          request.awaitingSecondManager ??
           (request.secondManagerId != null &&
               request.secondManagerActionAt == null &&
               request.managerActionAt != null),
@@ -118,7 +119,8 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
       secondManagerActionAt: AppDateFormatter.formatDateString(
         request.secondManagerActionAt,
       ),
-      awaitingSecondManager: request.awaitingSecondManager ??
+      awaitingSecondManager:
+          request.awaitingSecondManager ??
           (request.secondManagerId != null &&
               request.secondManagerActionAt == null &&
               request.managerActionAt != null),
@@ -313,8 +315,12 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
             actor: isHoldingActive
                 ? 'قيد فترة التعليق الإداري (متبقي $holdingRemainingMinutes دقيقة)'
                 : 'انتهت فترة التعليق الإداري',
-            date: holdingUntil != null ? AppDateFormatter.formatDateString(holdingUntil) : null,
-            status: isHoldingActive ? LeaveStepStatus.inProgress : LeaveStepStatus.completed,
+            date: holdingUntil != null
+                ? AppDateFormatter.formatDateString(holdingUntil)
+                : null,
+            status: isHoldingActive
+                ? LeaveStepStatus.inProgress
+                : LeaveStepStatus.completed,
             isLast: false,
           ),
         LeaveTimelineStepWidget(
@@ -329,26 +335,32 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
           status: isHoldingActive && statusLower == 'pending'
               ? LeaveStepStatus.waiting
               : managerStatus,
-          isLast: leaveWorkflow == 'direct_manager_only' && secondManagerId == null,
+          isLast:
+              leaveWorkflow == 'direct_manager_only' && secondManagerId == null,
         ),
         if (secondManagerId != null)
           LeaveTimelineStepWidget(
             title: 'اعتماد المدير الأعلى',
             actor: secondManagerName != null
-                ? (secondManagerActionAt != null ? '✓ $secondManagerName' : secondManagerName)
+                ? (secondManagerActionAt != null
+                      ? '✓ $secondManagerName'
+                      : secondManagerName)
                 : (secondManagerActionAt != null
-                    ? 'leaves.approval.approved'.tr(context: context)
-                    : (statusLower == 'pending' && managerActionAt != null
-                        ? 'في انتظار اعتماد المدير الأعلى'
-                        : 'leaves.approval.waitingForManagerFirst'.tr(context: context))),
+                      ? 'leaves.approval.approved'.tr(context: context)
+                      : (statusLower == 'pending' && managerActionAt != null
+                            ? 'في انتظار اعتماد المدير الأعلى'
+                            : 'leaves.approval.waitingForManagerFirst'.tr(
+                                context: context,
+                              ))),
             date: secondManagerActionAt,
             status: secondManagerActionAt != null
-                ? (statusLower == 'rejectedbymanager' || statusLower == 'rejected'
-                    ? LeaveStepStatus.rejected
-                    : LeaveStepStatus.completed)
+                ? (statusLower == 'rejectedbymanager' ||
+                          statusLower == 'rejected'
+                      ? LeaveStepStatus.rejected
+                      : LeaveStepStatus.completed)
                 : (statusLower == 'pending' && managerActionAt != null
-                    ? LeaveStepStatus.inProgress
-                    : LeaveStepStatus.waiting),
+                      ? LeaveStepStatus.inProgress
+                      : LeaveStepStatus.waiting),
             isLast: leaveWorkflow == 'direct_manager_only',
           ),
         if (leaveWorkflow != 'direct_manager_only')

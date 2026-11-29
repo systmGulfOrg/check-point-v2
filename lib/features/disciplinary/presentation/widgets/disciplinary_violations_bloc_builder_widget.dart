@@ -21,12 +21,11 @@ class DisciplinaryViolationsBlocBuilderWidget extends StatelessWidget {
             Expanded(
               child: switch (state) {
                 DisciplinaryStateInitial() ||
-                DisciplinaryStateLoading() =>
-                  const Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.brandPrimary,
-                    ),
+                DisciplinaryStateLoading() => const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.brandPrimary,
                   ),
+                ),
                 DisciplinaryStateError(:final messageKey) =>
                   AppErrorStateWidget(
                     messageKey: messageKey,

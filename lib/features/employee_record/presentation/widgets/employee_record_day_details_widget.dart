@@ -21,18 +21,28 @@ class EmployeeRecordDayDetailsWidget extends StatelessWidget {
           context: context,
           namedArgs: {
             'in': time.format(day.clockIn!.toLocal()),
-            'out': day.clockOut == null ? '--' : time.format(day.clockOut!.toLocal()),
+            'out': day.clockOut == null
+                ? '--'
+                : time.format(day.clockOut!.toLocal()),
           },
         ),
       if (day.lateMinutes > 0)
         'record.details.lateMinutes'.tr(
           context: context,
-          namedArgs: {'minutes': NumberFormat.decimalPattern(locale).format(day.lateMinutes)},
+          namedArgs: {
+            'minutes': NumberFormat.decimalPattern(
+              locale,
+            ).format(day.lateMinutes),
+          },
         ),
       if (day.earlyLeaveMinutes > 0)
         'record.details.earlyMinutes'.tr(
           context: context,
-          namedArgs: {'minutes': NumberFormat.decimalPattern(locale).format(day.earlyLeaveMinutes)},
+          namedArgs: {
+            'minutes': NumberFormat.decimalPattern(
+              locale,
+            ).format(day.earlyLeaveMinutes),
+          },
         ),
       if (day.leave != null) day.leave!.typeName,
       if (day.holidayName != null) day.holidayName!,
@@ -40,8 +50,12 @@ class EmployeeRecordDayDetailsWidget extends StatelessWidget {
         'record.details.permit'.tr(
           context: context,
           namedArgs: {
-            'type': 'record.permitType.${permit.permitType}'.tr(context: context),
-            'status': 'record.permitStatus.${permit.status}'.tr(context: context),
+            'type': 'record.permitType.${permit.permitType}'.tr(
+              context: context,
+            ),
+            'status': 'record.permitStatus.${permit.status}'.tr(
+              context: context,
+            ),
             'from': permit.startTime,
             'to': permit.endTime,
           },
@@ -54,7 +68,12 @@ class EmployeeRecordDayDetailsWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final line in lines)
-            Text(line, style: AppTextStyles.font12Regular.copyWith(color: AppColors.textSecondary)),
+            Text(
+              line,
+              style: AppTextStyles.font12Regular.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
         ],
       ),
     );

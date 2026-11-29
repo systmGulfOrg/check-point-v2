@@ -18,7 +18,7 @@ import 'package:check_point_v2/features/employee/presentation/widgets/employee_a
 import 'package:check_point_v2/features/employee/presentation/widgets/employee_home_header_bloc_builder_widget.dart';
 import 'package:check_point_v2/features/employee/presentation/widgets/employee_home_leaves_bloc_builder_widget.dart';
 import 'package:check_point_v2/features/employee/presentation/widgets/employee_home_quick_actions_widget.dart';
-import 'package:check_point_v2/features/employee/presentation/widgets/employee_home_stats_row_bloc_selector_widget.dart';
+import 'package:check_point_v2/features/employee/presentation/widgets/employee_home_stats_row_bloc_builder_widget.dart';
 import 'package:check_point_v2/features/employee/presentation/widgets/employee_today_card_widget.dart';
 import 'package:check_point_v2/features/leaves/data/models/leave_request_body.dart';
 import 'package:check_point_v2/features/leaves/presentation/cubit/leaves_cubit.dart';
@@ -209,7 +209,8 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            final leavesFuture = sl<AuthSessionStorage>().isFeatureEnabled('leave')
+            final leavesFuture =
+                sl<AuthSessionStorage>().isFeatureEnabled('leave')
                 ? context.read<LeavesCubit>().loadLeavesData()
                 : Future<void>.value();
             await Future.wait([
@@ -357,7 +358,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                   onRequestPermission: () => _showApplyPermissionSheet(context),
                 ),
                 hSpace(12),
-                const EmployeeHomeStatsRowBlocSelectorWidget(),
+                const EmployeeHomeStatsRowBlocBuilderWidget(),
                 if (sl<AuthSessionStorage>().isFeatureEnabled('leave')) ...[
                   hSpace(20),
                   EmployeeHomeLeavesBlocBuilderWidget(

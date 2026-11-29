@@ -80,11 +80,13 @@ class DisciplinaryRepoImpl implements DisciplinaryRepo {
     String? date,
   }) async {
     try {
-      final response = await api.previewViolation(
-        employeeId: employeeId,
-        ruleId: ruleId,
-        date: date,
-      ) as Map<String, dynamic>;
+      final response =
+          await api.previewViolation(
+                employeeId: employeeId,
+                ruleId: ruleId,
+                date: date,
+              )
+              as Map<String, dynamic>;
       final value = response['value'] as Map<String, dynamic>;
       return ApiResult.success(DisciplinaryPreviewModel.fromJson(value));
     } catch (e) {
@@ -120,21 +122,23 @@ class DisciplinaryRepoImpl implements DisciplinaryRepo {
     int? itemCount,
   }) async {
     try {
-      final response = await api.listViolations(
-        month: month,
-        status: status,
-        index: index,
-        itemCount: itemCount,
-      ) as Map<String, dynamic>;
+      final response =
+          await api.listViolations(
+                month: month,
+                status: status,
+                index: index,
+                itemCount: itemCount,
+              )
+              as Map<String, dynamic>;
       final value = response['value'];
       final items = value is Map<String, dynamic> ? value['items'] : value;
 
       return ApiResult.success(
         items is List
             ? items
-                .whereType<Map<String, dynamic>>()
-                .map(DisciplinaryViolationModel.fromJson)
-                .toList()
+                  .whereType<Map<String, dynamic>>()
+                  .map(DisciplinaryViolationModel.fromJson)
+                  .toList()
             : const [],
       );
     } catch (e) {

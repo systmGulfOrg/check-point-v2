@@ -120,14 +120,17 @@ class DisciplinaryViolationCardWidget extends StatelessWidget {
                     child: Text(
                       penaltyText,
                       style: AppTextStyles.font12Bold.copyWith(
-                        color: isWarning ? AppColors.warningOrange : AppColors.error,
+                        color: isWarning
+                            ? AppColors.warningOrange
+                            : AppColors.error,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            if (violation.notes != null && violation.notes!.trim().isNotEmpty) ...[
+            if (violation.notes != null &&
+                violation.notes!.trim().isNotEmpty) ...[
               hSpace(8),
               Container(
                 width: double.infinity,

@@ -490,7 +490,10 @@ class EmployeeDetailsContentWidget extends StatelessWidget {
           ],
           if (employee.id != null) ...[
             hSpace(16),
-            EmployeeRecordButtonWidget(employeeId: employee.id!, employeeName: name),
+            EmployeeRecordButtonWidget(
+              employeeId: employee.id!,
+              employeeName: name,
+            ),
           ],
         ],
       ),

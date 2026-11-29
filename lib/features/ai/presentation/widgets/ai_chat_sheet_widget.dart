@@ -110,8 +110,14 @@ class _AiChatSheetWidgetState extends State<AiChatSheetWidget>
                     if (state.aiEnabled) return const SizedBox.shrink();
                     return Container(
                       width: double.infinity,
-                      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.softYellowBackground,
                         borderRadius: BorderRadius.circular(10),

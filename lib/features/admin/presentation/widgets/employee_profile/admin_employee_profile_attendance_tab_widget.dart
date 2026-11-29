@@ -52,7 +52,10 @@ class AdminEmployeeProfileAttendanceTabWidget extends StatelessWidget {
       child: Column(
         children: [
           if (employeeId != null) ...[
-            EmployeeRecordButtonWidget(employeeId: employeeId!, employeeName: employeeName),
+            EmployeeRecordButtonWidget(
+              employeeId: employeeId!,
+              employeeName: employeeName,
+            ),
             hSpace(12),
           ],
           AdminEmployeeProfileInfoCardWidget(

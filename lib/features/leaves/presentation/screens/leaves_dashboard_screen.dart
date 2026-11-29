@@ -242,7 +242,9 @@ class _LeavesDashboardScreenState extends State<LeavesDashboardScreen> {
 
               final balances = (_cachedBalances ?? []).cast<dynamic>();
               final requests = _cachedRequests ?? [];
-              final profile = context.watch<EmployeeAttendanceCubit>().employeeProfile;
+              final profile = context
+                  .watch<EmployeeAttendanceCubit>()
+                  .employeeProfile;
 
               return SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -258,7 +260,9 @@ class _LeavesDashboardScreenState extends State<LeavesDashboardScreen> {
                           color: AppColors.softBlueBackground,
                           borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(
-                            color: AppColors.brandPrimary.withValues(alpha: 0.3),
+                            color: AppColors.brandPrimary.withValues(
+                              alpha: 0.3,
+                            ),
                           ),
                         ),
                         child: Row(

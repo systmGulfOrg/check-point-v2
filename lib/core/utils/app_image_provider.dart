@@ -33,7 +33,11 @@ class AppImageProvider {
       if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
         return _cacheProvider(
           cacheKey,
-          ResizeImage(CachedNetworkImageProvider(trimmed), width: 400, height: 400),
+          ResizeImage(
+            CachedNetworkImageProvider(trimmed),
+            width: 400,
+            height: 400,
+          ),
         );
       }
 

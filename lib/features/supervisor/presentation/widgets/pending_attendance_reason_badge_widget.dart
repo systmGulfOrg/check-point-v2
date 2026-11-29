@@ -4,10 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:check_point_v2/core/core.dart';
 
 class PendingAttendanceReasonBadgeWidget extends StatelessWidget {
-  const PendingAttendanceReasonBadgeWidget({
-    super.key,
-    required this.reason,
-  });
+  const PendingAttendanceReasonBadgeWidget({super.key, required this.reason});
 
   final String reason;
 

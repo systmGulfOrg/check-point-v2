@@ -63,8 +63,8 @@ class _AdminPermitRulesSheetWidgetState
     _lateNoticeController.text = config.lateArrivalNoticeMinutes.toString();
     _enforceGracePeriod = config.enforceGracePeriodForLateArrival;
     _enforceEarlyDeparture = config.enforceEarlyDepartureDeadline;
-    _earlyPercentController.text =
-        config.earlyDepartureDeadlinePercent.toString();
+    _earlyPercentController.text = config.earlyDepartureDeadlinePercent
+        .toString();
     _allowWeekends = config.allowPermitsOnWeekends;
     _allowHolidays = config.allowPermitsOnHolidays;
     _forceCasualSameDay = config.forceSameDayCasualLeave;
@@ -80,8 +80,9 @@ class _AdminPermitRulesSheetWidgetState
       lateArrivalNoticeMinutes: lateNoticeMins > 0 ? lateNoticeMins : 60,
       enforceGracePeriodForLateArrival: _enforceGracePeriod,
       enforceEarlyDepartureDeadline: _enforceEarlyDeparture,
-      earlyDepartureDeadlinePercent:
-          earlyPercent > 0 && earlyPercent <= 100 ? earlyPercent : 50,
+      earlyDepartureDeadlinePercent: earlyPercent > 0 && earlyPercent <= 100
+          ? earlyPercent
+          : 50,
       allowPermitsOnWeekends: _allowWeekends,
       allowPermitsOnHolidays: _allowHolidays,
       forceSameDayCasualLeave: _forceCasualSameDay,
@@ -117,10 +118,7 @@ class _AdminPermitRulesSheetWidgetState
         listener: (context, state) {
           state.whenOrNull(
             error: (messageKey) {
-              CustomSnackBar.showError(
-                context,
-                message: messageKey.tr(),
-              );
+              CustomSnackBar.showError(context, message: messageKey.tr());
             },
           );
         },
@@ -191,8 +189,11 @@ class _AdminPermitRulesSheetWidgetState
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline_rounded,
-                      color: AppColors.error, size: 40.r),
+                  Icon(
+                    Icons.error_outline_rounded,
+                    color: AppColors.error,
+                    size: 40.r,
+                  ),
                   hSpace(12),
                   Text(
                     messageKey.tr(),

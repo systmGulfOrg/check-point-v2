@@ -318,52 +318,65 @@ void main() {
     late File photo;
 
     setUp(() async {
-      photo = File('${Directory.systemTemp.createTempSync('req-photo').path}/me.jpg')
-        ..writeAsBytesSync(List.filled(2048, 9));
+      photo = File(
+        '${Directory.systemTemp.createTempSync('req-photo').path}/me.jpg',
+      )..writeAsBytesSync(List.filled(2048, 9));
     });
 
     tearDown(() => AppImageCompressor.encodeJpeg = originalEncoder);
 
     RequestAccountCubit build(_FakeAuthRepo repo) => RequestAccountCubit(
-          authRepo: repo,
-          deviceIdentityProvider: _FakeDeviceIdentityProvider(
-            fakeMobileId: 'mobile-456',
-            fakeDeviceToken: 'device-token-456',
-          ),
-          authSessionStorage: AuthSessionStorage(
-            secureStorage: const FlutterSecureStorage(),
-          ),
-        );
+      authRepo: repo,
+      deviceIdentityProvider: _FakeDeviceIdentityProvider(
+        fakeMobileId: 'mobile-456',
+        fakeDeviceToken: 'device-token-456',
+      ),
+      authSessionStorage: AuthSessionStorage(
+        secureStorage: const FlutterSecureStorage(),
+      ),
+    );
 
     test('sends the compressed JPEG once, in imageUrl only', () async {
-      AppImageCompressor.encodeJpeg = (_, _, _) async => Uint8List.fromList([1, 2, 3]);
-      final repo = _FakeAuthRepo(loginResponse: const LoginResponseModel(id: '1'));
+      AppImageCompressor.encodeJpeg = (_, _, _) async =>
+          Uint8List.fromList([1, 2, 3]);
+      final repo = _FakeAuthRepo(
+        loginResponse: const LoginResponseModel(id: '1'),
+      );
       final cubit = build(repo);
       addTearDown(cubit.close);
 
       await cubit.submit(name: 'Ahmed', photoPath: photo.path);
 
-      expect(repo.accountRequests.single.imageUrl, 'data:image/jpeg;base64,AQID');
+      expect(
+        repo.accountRequests.single.imageUrl,
+        'data:image/jpeg;base64,AQID',
+      );
       expect(repo.accountRequests.single.photoPath, isNull);
     });
 
-    test('emits errors.imageProcessing and sends nothing when the photo cannot be processed', () async {
-      AppImageCompressor.encodeJpeg = (_, _, _) async => throw PlatformException(code: 'decode');
-      final repo = _FakeAuthRepo(loginResponse: const LoginResponseModel(id: '1'));
-      final cubit = build(repo);
-      addTearDown(cubit.close);
+    test(
+      'emits errors.imageProcessing and sends nothing when the photo cannot be processed',
+      () async {
+        AppImageCompressor.encodeJpeg = (_, _, _) async =>
+            throw PlatformException(code: 'decode');
+        final repo = _FakeAuthRepo(
+          loginResponse: const LoginResponseModel(id: '1'),
+        );
+        final cubit = build(repo);
+        addTearDown(cubit.close);
 
-      expectLater(
-        cubit.stream,
-        emitsInOrder([
-          const RequestAccountState.loading(),
-          const RequestAccountState.error('errors.imageProcessing'),
-        ]),
-      );
-      await cubit.submit(name: 'Ahmed', photoPath: photo.path);
+        expectLater(
+          cubit.stream,
+          emitsInOrder([
+            const RequestAccountState.loading(),
+            const RequestAccountState.error('errors.imageProcessing'),
+          ]),
+        );
+        await cubit.submit(name: 'Ahmed', photoPath: photo.path);
 
-      expect(repo.accountRequests, isEmpty);
-    });
+        expect(repo.accountRequests, isEmpty);
+      },
+    );
   });
 
   group('AuthSessionCubit.deleteAccount', () {

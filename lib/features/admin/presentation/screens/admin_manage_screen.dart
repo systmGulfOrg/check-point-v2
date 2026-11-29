@@ -111,8 +111,10 @@ class AdminManageScreen extends StatelessWidget {
                 iconBackgroundColor: AppColors.softGreenBackground,
                 titleKey: 'admin.manage.leaveManagement',
                 subtitleKey: 'admin.manage.leaveManagementSub',
-                onTap: () =>
-                    Navigator.pushNamed(context, AppRoutes.adminLeaveManagement),
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.adminLeaveManagement,
+                ),
               ),
             ],
             hSpace(10),
@@ -133,7 +135,8 @@ class AdminManageScreen extends StatelessWidget {
                 iconBackgroundColor: AppColors.softYellowBackground,
                 titleKey: 'admin.manage.points',
                 subtitleKey: 'admin.manage.pointsSub',
-                onTap: () => Navigator.pushNamed(context, AppRoutes.adminPoints),
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.adminPoints),
               ),
             ],
           ],

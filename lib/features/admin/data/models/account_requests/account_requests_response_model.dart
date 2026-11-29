@@ -97,8 +97,9 @@ class AccountRequestModel {
       : null;
 
   /// Thumbnail for list rows, falling back to the full photo.
-  String? get thumb =>
-      (imageThumbUrl != null && imageThumbUrl!.isNotEmpty) ? imageThumbUrl : photo;
+  String? get thumb => (imageThumbUrl != null && imageThumbUrl!.isNotEmpty)
+      ? imageThumbUrl
+      : photo;
 
   bool get isPending => status == null || status == 'Pending';
   bool get isApproved => status == 'Approved';

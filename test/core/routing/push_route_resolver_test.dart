@@ -108,11 +108,9 @@ void main() {
         AppRoutes.remoteWork,
       );
       expect(
-        PushRouteResolver.resolve(
-          null,
-          const {'target': 'approval'},
-          'notifications.leave.submitted.title',
-        ),
+        PushRouteResolver.resolve(null, const {
+          'target': 'approval',
+        }, 'notifications.leave.submitted.title'),
         AppRoutes.supervisorLeaveManagement,
       );
     });
@@ -126,10 +124,7 @@ void main() {
         PushRouteResolver.resolve('attendance.offline_pending'),
         AppRoutes.pendingAttendanceVerification,
       );
-      expect(
-        PushRouteResolver.resolve('points.red'),
-        AppRoutes.myPoints,
-      );
+      expect(PushRouteResolver.resolve('points.red'), AppRoutes.myPoints);
       expect(
         PushRouteResolver.resolve('disciplinary.violation_logged'),
         AppRoutes.disciplinaryDeductions,

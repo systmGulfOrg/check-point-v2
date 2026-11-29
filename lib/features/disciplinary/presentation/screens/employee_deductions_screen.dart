@@ -10,10 +10,7 @@ class EmployeeDeductionsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
-        title: Text(
-          'سجل الجزاءات والخصومات',
-          style: AppTextStyles.font18Bold,
-        ),
+        title: Text('سجل الجزاءات والخصومات', style: AppTextStyles.font18Bold),
         centerTitle: true,
       ),
       body: const DisciplinaryViolationsBlocBuilderWidget(),

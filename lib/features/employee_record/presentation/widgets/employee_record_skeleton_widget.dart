@@ -10,13 +10,19 @@ class EmployeeRecordSkeletonWidget extends StatelessWidget {
 
   static final List<RecordDayModel> _days = List.generate(
     7,
-    (i) => RecordDayModel(date: DateTime.utc(2026, 1, 1 + i), status: 'present', lateMinutes: 5),
+    (i) => RecordDayModel(
+      date: DateTime.utc(2026, 1, 1 + i),
+      status: 'present',
+      lateMinutes: 5,
+    ),
   );
 
   @override
   Widget build(BuildContext context) => Skeletonizer(
     child: Column(
-      children: [for (final day in _days) EmployeeRecordDayTileWidget(day: day)],
+      children: [
+        for (final day in _days) EmployeeRecordDayTileWidget(day: day),
+      ],
     ),
   );
 }

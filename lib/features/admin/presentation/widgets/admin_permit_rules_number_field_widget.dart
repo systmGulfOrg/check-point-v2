@@ -47,8 +47,10 @@ class AdminPermitRulesNumberFieldWidget extends StatelessWidget {
               style: AppTextStyles.font13SemiBold,
               decoration: InputDecoration(
                 isDense: true,
-                contentPadding:
-                    EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 8.w,
+                  vertical: 6.h,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8.r),
                   borderSide: const BorderSide(color: AppColors.border),

@@ -14,8 +14,7 @@ class AdminPermissionsDetailsBlocBuilderWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AdminPermissionsCubit, AdminPermissionsState>(
       builder: (context, state) => switch (state) {
-        AdminPermissionsInitial() ||
-        AdminPermissionsLoading() =>
+        AdminPermissionsInitial() || AdminPermissionsLoading() =>
           const AdminPermissionsDetailsSkeletonWidget(),
         AdminPermissionsError(:final messageKey) => Center(
           child: Text(messageKey.tr(context: context)),

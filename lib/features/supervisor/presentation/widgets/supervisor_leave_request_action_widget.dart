@@ -18,7 +18,9 @@ class SupervisorLeaveRequestActionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = labelKey.contains('.') ? labelKey.tr(context: context) : labelKey;
+    final text = labelKey.contains('.')
+        ? labelKey.tr(context: context)
+        : labelKey;
     final isEnabled = onTap != null;
 
     return InkWell(

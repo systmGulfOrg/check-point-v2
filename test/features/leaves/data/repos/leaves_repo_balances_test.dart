@@ -12,7 +12,9 @@ class _FakeApi implements LeavesApiService {
   int? requestedYear;
 
   @override
-  Future<LeaveBalanceResponseModel> getLeaveBalances({required int year}) async {
+  Future<LeaveBalanceResponseModel> getLeaveBalances({
+    required int year,
+  }) async {
     requestedYear = year;
     if (error != null) throw error!;
     return response!;
@@ -41,17 +43,49 @@ void main() {
       'value': {
         'year': 2026,
         'balances': [
-          {'leaveTypeId': 'a', 'typeName': 'Annual Leave', 'entitlement': 20, 'carriedOver': 0, 'used': 2, 'pending': 1, 'remaining': 18},
-          {'leaveTypeId': 'c', 'typeName': 'Casual Leave', 'entitlement': 7, 'used': 1, 'pending': 0, 'remaining': 6},
+          {
+            'leaveTypeId': 'a',
+            'typeName': 'Annual Leave',
+            'entitlement': 20,
+            'carriedOver': 0,
+            'used': 2,
+            'pending': 1,
+            'remaining': 18,
+          },
+          {
+            'leaveTypeId': 'c',
+            'typeName': 'Casual Leave',
+            'entitlement': 7,
+            'used': 1,
+            'pending': 0,
+            'remaining': 6,
+          },
           // No yearly limit and nothing taken: hidden.
-          {'leaveTypeId': 's', 'typeName': 'Sick', 'entitlement': 0, 'used': 0, 'pending': 0, 'remaining': 0},
-          {'leaveTypeId': 'u', 'typeName': 'Unpaid', 'entitlement': null, 'used': 0, 'pending': 0, 'remaining': null},
+          {
+            'leaveTypeId': 's',
+            'typeName': 'Sick',
+            'entitlement': 0,
+            'used': 0,
+            'pending': 0,
+            'remaining': 0,
+          },
+          {
+            'leaveTypeId': 'u',
+            'typeName': 'Unpaid',
+            'entitlement': null,
+            'used': 0,
+            'pending': 0,
+            'remaining': null,
+          },
         ],
       },
     });
 
     final result = await repo.getLeaveBalances();
-    final rows = result.when(success: (r) => r, failure: (_) => <LeaveBalanceModel>[]);
+    final rows = result.when(
+      success: (r) => r,
+      failure: (_) => <LeaveBalanceModel>[],
+    );
 
     expect(api.requestedYear, DateTime.now().year);
     expect(rows.map((r) => r.leaveTypeId), ['a', 'c']);
@@ -61,9 +95,14 @@ void main() {
     expect(rows.first.pendingBalance, 1);
   });
 
-  test('returns a failure instead of made-up numbers when the call fails', () async {
-    api.error = DioException(requestOptions: RequestOptions(path: '/api/v2/leave-balance'));
-    final result = await repo.getLeaveBalances();
-    expect(result.when(success: (_) => false, failure: (_) => true), isTrue);
-  });
+  test(
+    'returns a failure instead of made-up numbers when the call fails',
+    () async {
+      api.error = DioException(
+        requestOptions: RequestOptions(path: '/api/v2/leave-balance'),
+      );
+      final result = await repo.getLeaveBalances();
+      expect(result.when(success: (_) => false, failure: (_) => true), isTrue);
+    },
+  );
 }

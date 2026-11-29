@@ -84,9 +84,6 @@ class EmployeeHomeQuickActionsWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: tiles,
-    );
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: tiles);
   }
 }

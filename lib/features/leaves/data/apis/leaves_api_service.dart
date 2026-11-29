@@ -55,7 +55,5 @@ abstract class LeavesApiService {
   Future<dynamic> getShortLeaves();
 
   @POST('/api/v1/leaves/permissions/request')
-  Future<dynamic> submitShortLeaveRequest(
-    @Body() Map<String, dynamic> body,
-  );
+  Future<dynamic> submitShortLeaveRequest(@Body() Map<String, dynamic> body);
 }

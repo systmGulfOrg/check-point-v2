@@ -9,7 +9,8 @@ class EmployeeRecordRepoImpl implements EmployeeRecordRepo {
   final EmployeeRecordApiService api;
 
   /// Machine `YYYY-MM-DD` for the query (not user-facing, so not localized).
-  static String _day(DateTime d) => DateTime.utc(d.year, d.month, d.day).toIso8601String().substring(0, 10);
+  static String _day(DateTime d) =>
+      DateTime.utc(d.year, d.month, d.day).toIso8601String().substring(0, 10);
 
   @override
   Future<ApiResult<EmployeeRecordModel>> getMonth({
@@ -26,7 +27,9 @@ class EmployeeRecordRepoImpl implements EmployeeRecordRepo {
       );
       final record = response.value;
       if (record == null) {
-        return const ApiResult.failure(ApiFailure(messageKey: 'errors.unknown'));
+        return const ApiResult.failure(
+          ApiFailure(messageKey: 'errors.unknown'),
+        );
       }
       return ApiResult.success(record);
     } catch (e) {

@@ -19,7 +19,10 @@ class EmployeeRecordDayTileWidget extends StatelessWidget {
     final style = RecordDayStatusStyle.of(day);
     return AppCardContainerWidget(
       margin: EdgeInsetsDirectional.only(bottom: 8.h),
-      padding: EdgeInsetsDirectional.symmetric(horizontal: 14.w, vertical: 12.h),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: 14.w,
+        vertical: 12.h,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

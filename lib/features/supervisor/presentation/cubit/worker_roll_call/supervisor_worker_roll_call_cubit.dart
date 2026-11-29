@@ -83,7 +83,11 @@ class SupervisorWorkerRollCallCubit
     if (current is! SupervisorWorkerRollCallLoaded) return false;
 
     emit(
-      current.copyWith(isSubmitting: true, errorMessage: null, successMessage: null),
+      current.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        successMessage: null,
+      ),
     );
 
     final sample = await locationService.getCurrentSample();

@@ -8,10 +8,7 @@ import 'disciplinary_summary_card_widget.dart';
 import 'disciplinary_violation_card_widget.dart';
 
 class DisciplinarySuccessContentWidget extends StatelessWidget {
-  const DisciplinarySuccessContentWidget({
-    super.key,
-    required this.summary,
-  });
+  const DisciplinarySuccessContentWidget({super.key, required this.summary});
 
   final DisciplinarySummaryModel summary;
 

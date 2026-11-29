@@ -38,9 +38,7 @@ class _EmployeeMainScreenState extends State<EmployeeMainScreen> {
         labelKey: 'employee.nav.home',
       ),
     ];
-    final builders = <Widget Function()>[
-      () => const EmployeeHomeScreen(),
-    ];
+    final builders = <Widget Function()>[() => const EmployeeHomeScreen()];
 
     if (hasCustomers) {
       items.add(

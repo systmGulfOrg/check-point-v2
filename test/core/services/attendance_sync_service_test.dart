@@ -53,9 +53,7 @@ void main() {
   setUpAll(() {
     if (Platform.isLinux) {
       open.overrideFor(OperatingSystem.linux, () {
-        return DynamicLibrary.open(
-          '/usr/lib/x86_64-linux-gnu/libsqlite3.so.0',
-        );
+        return DynamicLibrary.open('/usr/lib/x86_64-linux-gnu/libsqlite3.so.0');
       });
     }
   });
@@ -75,67 +73,84 @@ void main() {
   });
 
   String createTestJwt({required int expSecondsFromNow}) {
-    final header = base64Url.encode(utf8.encode(jsonEncode({'alg': 'HS256', 'typ': 'JWT'}))).replaceAll('=', '');
-    final exp = (DateTime.now().millisecondsSinceEpoch ~/ 1000) + expSecondsFromNow;
-    final payload = base64Url.encode(utf8.encode(jsonEncode({
-      'userId': 'usr-1',
-      'employeeId': 'emp-1',
-      'tenantId': 'tenant-1',
-      'exp': exp,
-    }))).replaceAll('=', '');
+    final header = base64Url
+        .encode(utf8.encode(jsonEncode({'alg': 'HS256', 'typ': 'JWT'})))
+        .replaceAll('=', '');
+    final exp =
+        (DateTime.now().millisecondsSinceEpoch ~/ 1000) + expSecondsFromNow;
+    final payload = base64Url
+        .encode(
+          utf8.encode(
+            jsonEncode({
+              'userId': 'usr-1',
+              'employeeId': 'emp-1',
+              'tenantId': 'tenant-1',
+              'exp': exp,
+            }),
+          ),
+        )
+        .replaceAll('=', '');
     return '$header.$payload.signature';
   }
 
-  test('AttendanceSyncService enqueues record into local db with status queued', () async {
-    final service = AttendanceSyncService(
-      database: db,
-      dio: Dio(),
-      sessionStorage: sessionStorage,
-    );
+  test(
+    'AttendanceSyncService enqueues record into local db with status queued',
+    () async {
+      final service = AttendanceSyncService(
+        database: db,
+        dio: Dio(),
+        sessionStorage: sessionStorage,
+      );
 
-    final now = DateTime.now().toUtc();
-    final uuid = await service.enqueue(
-      type: 'in',
-      wallClock: now,
-      monotonicMs: 12345,
-      bootId: 'boot-1',
-      latitude: 24.7,
-      longitude: 46.7,
-      area: 'Office',
-    );
+      final now = DateTime.now().toUtc();
+      final uuid = await service.enqueue(
+        type: 'in',
+        wallClock: now,
+        monotonicMs: 12345,
+        bootId: 'boot-1',
+        latitude: 24.7,
+        longitude: 46.7,
+        area: 'Office',
+      );
 
-    expect(uuid, isNotEmpty);
-    final rows = await db.select(db.pendingAttendanceTable).get();
-    expect(rows.length, 1);
-    expect(rows.first.clientUuid, uuid);
-    expect(rows.first.type, 'in');
-    expect(rows.first.status, 'queued');
-    expect(rows.first.area, 'Office');
-  });
+      expect(uuid, isNotEmpty);
+      final rows = await db.select(db.pendingAttendanceTable).get();
+      expect(rows.length, 1);
+      expect(rows.first.clientUuid, uuid);
+      expect(rows.first.type, 'in');
+      expect(rows.first.status, 'queued');
+      expect(rows.first.area, 'Office');
+    },
+  );
 
-  test('AttendanceSyncService keeps queue intact when JWT is expired', () async {
-    final expiredToken = createTestJwt(expSecondsFromNow: -3600); // 1 hr in past
-    await sessionStorage.saveUserSession(token: expiredToken);
+  test(
+    'AttendanceSyncService keeps queue intact when JWT is expired',
+    () async {
+      final expiredToken = createTestJwt(
+        expSecondsFromNow: -3600,
+      ); // 1 hr in past
+      await sessionStorage.saveUserSession(token: expiredToken);
 
-    final service = AttendanceSyncService(
-      database: db,
-      dio: Dio(),
-      sessionStorage: sessionStorage,
-    );
+      final service = AttendanceSyncService(
+        database: db,
+        dio: Dio(),
+        sessionStorage: sessionStorage,
+      );
 
-    await service.enqueue(
-      type: 'in',
-      wallClock: DateTime.now().toUtc(),
-      monotonicMs: 1000,
-      bootId: 'boot-1',
-    );
+      await service.enqueue(
+        type: 'in',
+        wallClock: DateTime.now().toUtc(),
+        monotonicMs: 1000,
+        bootId: 'boot-1',
+      );
 
-    final syncResult = await service.syncPending();
-    expect(syncResult, isNull);
+      final syncResult = await service.syncPending();
+      expect(syncResult, isNull);
 
-    // Queue must still have the item with status 'queued'
-    final rows = await db.select(db.pendingAttendanceTable).get();
-    expect(rows.length, 1);
-    expect(rows.first.status, 'queued');
-  });
+      // Queue must still have the item with status 'queued'
+      final rows = await db.select(db.pendingAttendanceTable).get();
+      expect(rows.length, 1);
+      expect(rows.first.status, 'queued');
+    },
+  );
 }

@@ -653,7 +653,9 @@ class _ApplyForLeaveSheetWidgetState extends State<ApplyForLeaveSheetWidget> {
                           return;
                         }
                         if (widget.hireDate != null && _startDate != null) {
-                          final hireDateTime = DateTime.tryParse(widget.hireDate!);
+                          final hireDateTime = DateTime.tryParse(
+                            widget.hireDate!,
+                          );
                           if (hireDateTime != null) {
                             final probationEnd = DateTime(
                               hireDateTime.year,
@@ -663,9 +665,8 @@ class _ApplyForLeaveSheetWidgetState extends State<ApplyForLeaveSheetWidget> {
                             if (_startDate!.isBefore(probationEnd)) {
                               CustomSnackBar.showError(
                                 context,
-                                message: 'leaves.probationPeriodCannotRequest'.tr(
-                                  context: context,
-                                ),
+                                message: 'leaves.probationPeriodCannotRequest'
+                                    .tr(context: context),
                               );
                               return;
                             }

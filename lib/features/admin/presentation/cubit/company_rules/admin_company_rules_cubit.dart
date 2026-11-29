@@ -4,9 +4,8 @@ import 'package:check_point_v2/features/admin/data/repos/admin_shifts_policies_r
 import 'admin_company_rules_state.dart';
 
 class AdminCompanyRulesCubit extends SafeCubit<AdminCompanyRulesState> {
-  AdminCompanyRulesCubit({
-    required this.shiftsPoliciesRepo,
-  }) : super(const AdminCompanyRulesState.initial());
+  AdminCompanyRulesCubit({required this.shiftsPoliciesRepo})
+    : super(const AdminCompanyRulesState.initial());
 
   final AdminShiftsPoliciesRepo shiftsPoliciesRepo;
 
@@ -21,10 +20,7 @@ class AdminCompanyRulesCubit extends SafeCubit<AdminCompanyRulesState> {
   }
 
   Future<bool> updateRules(CompanyApprovalConfigModel newConfig) async {
-    final current = state.maybeWhen(
-      success: (c) => c,
-      orElse: () => newConfig,
-    );
+    final current = state.maybeWhen(success: (c) => c, orElse: () => newConfig);
     safeEmit(AdminCompanyRulesState.updating(current));
     final result = await shiftsPoliciesRepo.updateApprovalConfig(newConfig);
     return result.when(

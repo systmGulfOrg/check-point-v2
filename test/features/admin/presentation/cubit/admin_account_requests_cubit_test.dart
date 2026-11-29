@@ -33,7 +33,8 @@ class _FakeAdminEmployeeRepo implements AdminEmployeeRepo {
     ),
   ];
 
-  final calls = <({int page, String? status, String? search, bool newestFirst})>[];
+  final calls =
+      <({int page, String? status, String? search, bool newestFirst})>[];
   bool fail = false;
 
   /// Behaves like GET /api/v2/account-requests: filters, searches and pages.
@@ -45,13 +46,23 @@ class _FakeAdminEmployeeRepo implements AdminEmployeeRepo {
     String? search,
     bool newestFirst = true,
   }) async {
-    calls.add((page: page, status: status, search: search, newestFirst: newestFirst));
+    calls.add((
+      page: page,
+      status: status,
+      search: search,
+      newestFirst: newestFirst,
+    ));
     if (fail) {
       return const ApiResult.failure(ApiFailure(messageKey: 'errors.server'));
     }
     final matching = requests
         .where((r) => status == null || r.status == status)
-        .where((r) => search == null || search.isEmpty || (r.name ?? '').contains(search))
+        .where(
+          (r) =>
+              search == null ||
+              search.isEmpty ||
+              (r.name ?? '').contains(search),
+        )
         .toList();
     final slice = matching.skip(page * pageSize).take(pageSize).toList();
     return ApiResult.success(
@@ -190,36 +201,43 @@ void main() {
       await cubit.setFilter('admin.requests.filterApproved');
       await cubit.setFilter('admin.requests.filterRejected');
 
-      expect(repo.calls.map((c) => c.status), ['Pending', 'Approved', 'Rejected']);
+      expect(repo.calls.map((c) => c.status), [
+        'Pending',
+        'Approved',
+        'Rejected',
+      ]);
       expect(cubit.state, isA<AdminAccountRequestsStateSuccess>());
       final state = cubit.state as AdminAccountRequestsStateSuccess;
       expect(state.requests.single.name, 'Khaled');
     });
 
-    test('loads the next page on demand and stops when everything is loaded', () async {
-      final repo = _FakeAdminEmployeeRepo();
-      repo.requests
-        ..clear()
-        ..addAll([
-          for (var i = 0; i < 25; i++)
-            AccountRequestModel(id: i, name: 'R$i', status: 'Pending'),
-        ]);
-      final cubit = AdminAccountRequestsCubit(employeeRepo: repo);
-      addTearDown(cubit.close);
+    test(
+      'loads the next page on demand and stops when everything is loaded',
+      () async {
+        final repo = _FakeAdminEmployeeRepo();
+        repo.requests
+          ..clear()
+          ..addAll([
+            for (var i = 0; i < 25; i++)
+              AccountRequestModel(id: i, name: 'R$i', status: 'Pending'),
+          ]);
+        final cubit = AdminAccountRequestsCubit(employeeRepo: repo);
+        addTearDown(cubit.close);
 
-      await cubit.loadRequests();
-      var state = cubit.state as AdminAccountRequestsStateSuccess;
-      expect(state.requests, hasLength(20));
-      expect(state.hasMore, isTrue);
+        await cubit.loadRequests();
+        var state = cubit.state as AdminAccountRequestsStateSuccess;
+        expect(state.requests, hasLength(20));
+        expect(state.hasMore, isTrue);
 
-      await cubit.loadRequests(newResponse: false);
-      state = cubit.state as AdminAccountRequestsStateSuccess;
-      expect(state.requests, hasLength(25));
-      expect(state.hasMore, isFalse);
+        await cubit.loadRequests(newResponse: false);
+        state = cubit.state as AdminAccountRequestsStateSuccess;
+        expect(state.requests, hasLength(25));
+        expect(state.hasMore, isFalse);
 
-      await cubit.loadRequests(newResponse: false); // complete: no request
-      expect(repo.calls.map((c) => c.page), [0, 1]);
-    });
+        await cubit.loadRequests(newResponse: false); // complete: no request
+        expect(repo.calls.map((c) => c.page), [0, 1]);
+      },
+    );
 
     test('sorting asks the server for the order', () async {
       final repo = _FakeAdminEmployeeRepo();
@@ -238,7 +256,8 @@ void main() {
         ..setSearch('Ah')
         ..setSearch('Ahm');
       await Future<void>.delayed(
-        AdminAccountRequestsCubit.searchDebounce + const Duration(milliseconds: 50),
+        AdminAccountRequestsCubit.searchDebounce +
+            const Duration(milliseconds: 50),
       );
 
       expect(repo.calls.map((c) => c.search), ['Ahm']);
@@ -250,7 +269,10 @@ void main() {
       addTearDown(cubit.close);
 
       await cubit.loadRequests();
-      expect(cubit.state, const AdminAccountRequestsState.error('errors.server'));
+      expect(
+        cubit.state,
+        const AdminAccountRequestsState.error('errors.server'),
+      );
     });
 
     test('approveRequest updates request to approved and reloads', () async {

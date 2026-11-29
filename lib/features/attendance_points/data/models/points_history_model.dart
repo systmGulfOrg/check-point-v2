@@ -33,8 +33,9 @@ class PointsHistoryItemModel with _$PointsHistoryItemModel {
     'Official Holiday' => 'points.cancelReason.holiday',
     'Approved full-day leave' => 'points.cancelReason.leave',
     'Weekly day off' || 'Non-working day' => 'points.cancelReason.weeklyOff',
-    'Approved permit' || 'permission_approved' || 'conflict_with_permission' =>
-      'points.cancelReason.permit',
+    'Approved permit' ||
+    'permission_approved' ||
+    'conflict_with_permission' => 'points.cancelReason.permit',
     'Day not finished' => 'points.cancelReason.dayNotFinished',
     'Superseded attendance record' => 'points.cancelReason.attendanceEdited',
     null || '' => null,

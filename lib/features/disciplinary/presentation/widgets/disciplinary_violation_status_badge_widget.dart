@@ -27,10 +27,6 @@ class DisciplinaryViolationStatusBadgeWidget extends StatelessWidget {
       _ => ('قيد الاعتماد', AppColors.warning, AppColors.softYellowBackground),
     };
 
-    return AppStatusPillWidget(
-      label: label,
-      color: color,
-      backgroundColor: bg,
-    );
+    return AppStatusPillWidget(label: label, color: color, backgroundColor: bg);
   }
 }

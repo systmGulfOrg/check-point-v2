@@ -53,13 +53,12 @@ class _SupervisorWorkerRollCallScreenState
             .firstOrNull
             ?.name;
         for (final w in state.workers) {
-          final isOther = w.attendance?.siteId != null &&
+          final isOther =
+              w.attendance?.siteId != null &&
               w.attendance?.siteId != state.selectedSiteId &&
               (currentSiteName == null ||
                   w.attendance?.siteName != currentSiteName);
-          if (w.isActive &&
-              w.attendance?.clockOutTime == null &&
-              !isOther) {
+          if (w.isActive && w.attendance?.clockOutTime == null && !isOther) {
             _selectedWorkerIds.add(w.id);
           }
         }
@@ -134,9 +133,9 @@ class _SupervisorWorkerRollCallScreenState
                   selectedDate: _selectedDate,
                   onSiteChanged: (id) {
                     if (id != null) {
-                      context
-                          .read<SupervisorWorkerRollCallCubit>()
-                          .selectSite(id);
+                      context.read<SupervisorWorkerRollCallCubit>().selectSite(
+                        id,
+                      );
                       setState(() => _selectedWorkerIds.clear());
                     }
                   },

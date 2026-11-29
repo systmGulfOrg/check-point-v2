@@ -40,7 +40,11 @@ class AppQuickActionTileWidget extends StatelessWidget {
                       color: AppColors.softBrandBackground,
                       borderRadius: BorderRadius.circular(16.r),
                     ),
-                    child: Icon(icon, color: AppColors.brandPrimary, size: 24.r),
+                    child: Icon(
+                      icon,
+                      color: AppColors.brandPrimary,
+                      size: 24.r,
+                    ),
                   ),
                   if (badgeCount > 0)
                     PositionedDirectional(

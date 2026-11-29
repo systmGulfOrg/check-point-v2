@@ -94,7 +94,10 @@ class AdminCreateEmployeeWorkStepWidget extends StatelessWidget {
                 onTap: () => onEmploymentTypeChanged('EMPLOYED'),
                 borderRadius: BorderRadius.circular(12.r),
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 12.h,
+                  ),
                   decoration: BoxDecoration(
                     color: selectedEmploymentType == 'EMPLOYED'
                         ? AppColors.softBlueBackground
@@ -122,7 +125,9 @@ class AdminCreateEmployeeWorkStepWidget extends StatelessWidget {
                           wSpace(6),
                           Expanded(
                             child: Text(
-                              'admin.employeeWizard.employed'.tr(context: context),
+                              'admin.employeeWizard.employed'.tr(
+                                context: context,
+                              ),
                               style: AppTextStyles.font13Bold.copyWith(
                                 color: selectedEmploymentType == 'EMPLOYED'
                                     ? AppColors.brandPrimary
@@ -134,7 +139,9 @@ class AdminCreateEmployeeWorkStepWidget extends StatelessWidget {
                       ),
                       hSpace(4),
                       Text(
-                        'admin.employeeWizard.employedDesc'.tr(context: context),
+                        'admin.employeeWizard.employedDesc'.tr(
+                          context: context,
+                        ),
                         style: AppTextStyles.font11Regular.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -150,7 +157,10 @@ class AdminCreateEmployeeWorkStepWidget extends StatelessWidget {
                 onTap: () => onEmploymentTypeChanged('TRAINEE'),
                 borderRadius: BorderRadius.circular(12.r),
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 12.h,
+                  ),
                   decoration: BoxDecoration(
                     color: selectedEmploymentType == 'TRAINEE'
                         ? AppColors.softBlueBackground
@@ -178,7 +188,9 @@ class AdminCreateEmployeeWorkStepWidget extends StatelessWidget {
                           wSpace(6),
                           Expanded(
                             child: Text(
-                              'admin.employeeWizard.trainee'.tr(context: context),
+                              'admin.employeeWizard.trainee'.tr(
+                                context: context,
+                              ),
                               style: AppTextStyles.font13Bold.copyWith(
                                 color: selectedEmploymentType == 'TRAINEE'
                                     ? AppColors.brandPrimary

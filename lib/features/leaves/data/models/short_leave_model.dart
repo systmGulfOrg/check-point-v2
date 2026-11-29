@@ -28,8 +28,8 @@ class ShortLeaveModel with _$ShortLeaveModel {
           (json['value'] is Map<String, dynamic>)
               ? json['value'] as Map<String, dynamic>
               : (json['data'] is Map<String, dynamic>)
-                  ? json['data'] as Map<String, dynamic>
-                  : json,
+              ? json['data'] as Map<String, dynamic>
+              : json,
         ),
       );
 }

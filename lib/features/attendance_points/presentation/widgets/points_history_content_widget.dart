@@ -10,10 +10,7 @@ import 'points_history_filter_chip_widget.dart';
 import 'points_history_item_card_widget.dart';
 
 class PointsHistoryContentWidget extends StatefulWidget {
-  const PointsHistoryContentWidget({
-    super.key,
-    required this.allHistory,
-  });
+  const PointsHistoryContentWidget({super.key, required this.allHistory});
 
   final List<PointsHistoryItemModel> allHistory;
 

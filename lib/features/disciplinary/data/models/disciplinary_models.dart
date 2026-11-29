@@ -75,8 +75,8 @@ class DisciplinaryViolationModel {
       final daysText = deductedDays == 1
           ? 'يوم واحد'
           : deductedDays == 2
-              ? 'يومان'
-              : '$deductedDays يوم';
+          ? 'يومان'
+          : '$deductedDays يوم';
       if (calculatedAmount > 0) {
         return 'خصم $daysText ($formattedAmt $currency)';
       }
@@ -159,9 +159,9 @@ class DisciplinarySummaryModel {
     final vList = json['violations'];
     final items = vList is List
         ? vList
-            .whereType<Map<String, dynamic>>()
-            .map(DisciplinaryViolationModel.fromJson)
-            .toList()
+              .whereType<Map<String, dynamic>>()
+              .map(DisciplinaryViolationModel.fromJson)
+              .toList()
         : <DisciplinaryViolationModel>[];
 
     return DisciplinarySummaryModel(
@@ -170,8 +170,8 @@ class DisciplinarySummaryModel {
       violationsCount: json['violationsCount'] is int
           ? json['violationsCount'] as int
           : (json['violationsCount'] is String
-              ? int.tryParse(json['violationsCount'] as String) ?? 0
-              : (json['violationsCount'] as num?)?.toInt() ?? 0),
+                ? int.tryParse(json['violationsCount'] as String) ?? 0
+                : (json['violationsCount'] as num?)?.toInt() ?? 0),
       totalDeductedDays: _parseDouble(json['totalDeductedDays']),
       totalCalculatedAmount: _parseDouble(json['totalCalculatedAmount']),
       violations: items,
@@ -236,8 +236,8 @@ class DisciplinaryPreviewModel {
       occurrenceIndex: json['occurrenceIndex'] is int
           ? json['occurrenceIndex'] as int
           : (json['occurrenceIndex'] is String
-              ? int.tryParse(json['occurrenceIndex'] as String) ?? 1
-              : (json['occurrenceIndex'] as num?)?.toInt() ?? 1),
+                ? int.tryParse(json['occurrenceIndex'] as String) ?? 1
+                : (json['occurrenceIndex'] as num?)?.toInt() ?? 1),
       penaltyType: json['penaltyType'] as String? ?? 'FRACTION_OF_DAY',
       penaltyValue: _parseDouble(json['penaltyValue']),
       deductedDays: _parseDouble(json['deductedDays']),

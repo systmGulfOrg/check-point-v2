@@ -55,9 +55,9 @@ class _AdminRecordViolationScreenState
 
     setState(() => _isCalculating = true);
     final preview = await context.read<DisciplinaryCubit>().previewViolation(
-          employeeId: empId,
-          ruleId: _selectedRule!.id,
-        );
+      employeeId: empId,
+      ruleId: _selectedRule!.id,
+    );
     if (mounted) {
       setState(() {
         _preview = preview;
@@ -72,12 +72,12 @@ class _AdminRecordViolationScreenState
 
     setState(() => _isSubmitting = true);
     final success = await context.read<DisciplinaryCubit>().recordViolation(
-          employeeId: empId,
-          ruleId: _selectedRule!.id,
-          notes: _notesController.text.trim().isEmpty
-              ? null
-              : _notesController.text.trim(),
-        );
+      employeeId: empId,
+      ruleId: _selectedRule!.id,
+      notes: _notesController.text.trim().isEmpty
+          ? null
+          : _notesController.text.trim(),
+    );
 
     if (mounted) {
       setState(() => _isSubmitting = false);
@@ -106,28 +106,38 @@ class _AdminRecordViolationScreenState
                 children: [
                   Text(
                     'معرف الموظف (Employee ID / UUID)',
-                    style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   SizedBox(height: 6.h),
                   TextField(
                     controller: _employeeIdController,
                     decoration: InputDecoration(
                       hintText: 'أدخل معرف الموظف...',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
                     ),
                     onSubmitted: (_) => _triggerPreview(),
                   ),
                   SizedBox(height: 16.h),
                   Text(
                     'بند المخالفة (لائحة SYSTM)',
-                    style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   SizedBox(height: 6.h),
                   DropdownButtonFormField<DisciplinaryRuleModel>(
                     initialValue: _selectedRule,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
                     ),
                     items: _rules.map((rule) {
                       return DropdownMenuItem(
@@ -153,7 +163,9 @@ class _AdminRecordViolationScreenState
                       decoration: BoxDecoration(
                         color: Colors.amber.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: Colors.amber.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,7 +175,10 @@ class _AdminRecordViolationScreenState
                             children: [
                               Text(
                                 'تدرج العقوبة لشهر الدوام الحالي:',
-                                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               Text(
                                 'المرة ${_preview!.occurrenceIndex}',
@@ -188,7 +203,10 @@ class _AdminRecordViolationScreenState
                             SizedBox(height: 6.h),
                             Text(
                               '⚠️ يستلزم هذا البند مراجعة إدارية وتحقيقاً رسمياً.',
-                              style: TextStyle(fontSize: 11.sp, color: Colors.red[900]),
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: Colors.red[900],
+                              ),
                             ),
                           ],
                         ],
@@ -198,7 +216,10 @@ class _AdminRecordViolationScreenState
                   ],
                   Text(
                     'ملاحظات إضافية',
-                    style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   SizedBox(height: 6.h),
                   TextField(
@@ -206,7 +227,9 @@ class _AdminRecordViolationScreenState
                     maxLines: 3,
                     decoration: InputDecoration(
                       hintText: 'أدخل أي تفاصيل أو أسباب...',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
                     ),
                   ),
                   SizedBox(height: 24.h),

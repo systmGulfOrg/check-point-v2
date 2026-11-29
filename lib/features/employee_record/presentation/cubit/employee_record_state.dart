@@ -7,9 +7,12 @@ part 'employee_record_state.freezed.dart';
 @freezed
 class EmployeeRecordState with _$EmployeeRecordState {
   const factory EmployeeRecordState.initial() = EmployeeRecordInitial;
-  const factory EmployeeRecordState.loading(DateTime month) = EmployeeRecordLoading;
-  const factory EmployeeRecordState.success(EmployeeRecordModel record, DateTime month) =
-      EmployeeRecordSuccess;
+  const factory EmployeeRecordState.loading(DateTime month) =
+      EmployeeRecordLoading;
+  const factory EmployeeRecordState.success(
+    EmployeeRecordModel record,
+    DateTime month,
+  ) = EmployeeRecordSuccess;
   const factory EmployeeRecordState.error(String messageKey, DateTime month) =
       EmployeeRecordError;
 }

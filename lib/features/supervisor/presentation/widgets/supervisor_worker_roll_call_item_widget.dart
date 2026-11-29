@@ -23,7 +23,8 @@ class SupervisorWorkerRollCallItemWidget extends StatelessWidget {
 
   bool get isRecordedOnOtherSite {
     final att = worker.attendance;
-    if (att == null || att.siteId == null || currentSiteId == null) return false;
+    if (att == null || att.siteId == null || currentSiteId == null)
+      return false;
     if (att.siteId == currentSiteId) return false;
     if (currentSiteName != null &&
         att.siteName != null &&

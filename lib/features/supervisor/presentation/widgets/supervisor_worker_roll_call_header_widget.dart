@@ -137,7 +137,9 @@ class SupervisorWorkerRollCallHeaderWidget extends StatelessWidget {
             TextButton.icon(
               onPressed: () => onSelectAllChanged(!isAllSelected),
               icon: Icon(
-                isAllSelected ? Icons.deselect_rounded : Icons.select_all_rounded,
+                isAllSelected
+                    ? Icons.deselect_rounded
+                    : Icons.select_all_rounded,
                 size: 18,
                 color: AppColors.brandPrimary,
               ),

@@ -56,14 +56,18 @@ class _ApplyForPermissionSheetWidgetState
 
   void _initTimesForType(String type) {
     if (type == 'LateArrival') {
-      _startTime = _parseTime(widget.shiftStart) ?? const TimeOfDay(hour: 9, minute: 0);
-      final lateMins = (widget.allowedLateMinutes != null && widget.allowedLateMinutes! > 0)
+      _startTime =
+          _parseTime(widget.shiftStart) ?? const TimeOfDay(hour: 9, minute: 0);
+      final lateMins =
+          (widget.allowedLateMinutes != null && widget.allowedLateMinutes! > 0)
           ? widget.allowedLateMinutes!
           : 60;
       _endTime = _timeFromMinutes(_minutes(_startTime!) + lateMins);
     } else if (type == 'EarlyDeparture') {
-      _endTime = _parseTime(widget.shiftEnd) ?? const TimeOfDay(hour: 17, minute: 0);
-      final earlyMins = (widget.allowedLateMinutes != null && widget.allowedLateMinutes! > 0)
+      _endTime =
+          _parseTime(widget.shiftEnd) ?? const TimeOfDay(hour: 17, minute: 0);
+      final earlyMins =
+          (widget.allowedLateMinutes != null && widget.allowedLateMinutes! > 0)
           ? widget.allowedLateMinutes!
           : 60;
       _startTime = _timeFromMinutes(_minutes(_endTime!) - earlyMins);

@@ -126,7 +126,8 @@ class AdminLeaveRequestsListWidget extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = requests[index];
         final name = item.employeeName ?? 'Employee';
-        final isAwaitingSecondManager = item.awaitingSecondManager == true ||
+        final isAwaitingSecondManager =
+            item.awaitingSecondManager == true ||
             (item.secondManagerId != null &&
                 item.secondManagerId!.isNotEmpty &&
                 item.secondManagerActionAt == null &&
@@ -178,7 +179,8 @@ class AdminLeaveRequestsListWidget extends StatelessWidget {
               final ulid = item.ulid;
               if (ulid != null && ulid.isNotEmpty) {
                 final statusLower = (item.status ?? '').toLowerCase();
-                final action = statusLower == 'pendingmanager' || statusLower == 'pending'
+                final action =
+                    statusLower == 'pendingmanager' || statusLower == 'pending'
                     ? 'RejectManager'
                     : 'RejectHR';
                 await cubit.rejectWithReason(
@@ -187,7 +189,10 @@ class AdminLeaveRequestsListWidget extends StatelessWidget {
                   reason: reason.trim(),
                 );
               } else if (item.id != null) {
-                await cubit.updateStatus(requestId: item.id!, status: 'Rejected');
+                await cubit.updateStatus(
+                  requestId: item.id!,
+                  status: 'Rejected',
+                );
               }
             }
           },

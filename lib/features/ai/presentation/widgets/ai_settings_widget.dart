@@ -78,7 +78,8 @@ class AiSettingsWidgetState extends State<AiSettingsWidget> {
                             if (context.mounted) {
                               CustomSnackBar.showSuccess(
                                 context,
-                                message: 'تم حفظ وتفعيل مفتاح الذكاء الاصطناعي بنجاح',
+                                message:
+                                    'تم حفظ وتفعيل مفتاح الذكاء الاصطناعي بنجاح',
                               );
                             }
                           },

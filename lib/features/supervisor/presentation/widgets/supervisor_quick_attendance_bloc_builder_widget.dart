@@ -50,11 +50,12 @@ class SupervisorQuickAttendanceBlocBuilderWidget extends StatelessWidget {
           },
           onTap: () {
             if (isHoliday) {
-              final holidayName = switch (holidayState) {
-                UpcomingHolidayStateLoaded(:final todayHoliday) =>
-                  todayHoliday?.name,
-                _ => null,
-              } ??
+              final holidayName =
+                  switch (holidayState) {
+                    UpcomingHolidayStateLoaded(:final todayHoliday) =>
+                      todayHoliday?.name,
+                    _ => null,
+                  } ??
                   profile?.todayHoliday?.arabicName ??
                   profile?.todayHoliday?.name ??
                   '';

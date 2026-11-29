@@ -15,18 +15,45 @@ PointsHistoryItemModel _point(String? cancelReason) => PointsHistoryItemModel(
 
 void main() {
   group('PointsHistoryItemModel.cancelReasonKey', () {
-    test('maps the engine reasons for leave, holidays, days off and permits', () {
-      expect(_point('Approved full-day leave').cancelReasonKey, 'points.cancelReason.leave');
-      expect(_point('Official Holiday').cancelReasonKey, 'points.cancelReason.holiday');
-      expect(_point('Weekly day off').cancelReasonKey, 'points.cancelReason.weeklyOff');
-      expect(_point('Non-working day').cancelReasonKey, 'points.cancelReason.weeklyOff');
-      expect(_point('Approved permit').cancelReasonKey, 'points.cancelReason.permit');
-      expect(_point('permission_approved').cancelReasonKey, 'points.cancelReason.permit');
-      expect(_point('Day not finished').cancelReasonKey, 'points.cancelReason.dayNotFinished');
-    });
+    test(
+      'maps the engine reasons for leave, holidays, days off and permits',
+      () {
+        expect(
+          _point('Approved full-day leave').cancelReasonKey,
+          'points.cancelReason.leave',
+        );
+        expect(
+          _point('Official Holiday').cancelReasonKey,
+          'points.cancelReason.holiday',
+        );
+        expect(
+          _point('Weekly day off').cancelReasonKey,
+          'points.cancelReason.weeklyOff',
+        );
+        expect(
+          _point('Non-working day').cancelReasonKey,
+          'points.cancelReason.weeklyOff',
+        );
+        expect(
+          _point('Approved permit').cancelReasonKey,
+          'points.cancelReason.permit',
+        );
+        expect(
+          _point('permission_approved').cancelReasonKey,
+          'points.cancelReason.permit',
+        );
+        expect(
+          _point('Day not finished').cancelReasonKey,
+          'points.cancelReason.dayNotFinished',
+        );
+      },
+    );
 
     test('unknown reasons get a generic key; none gets null', () {
-      expect(_point('Manual by HR').cancelReasonKey, 'points.cancelReason.other');
+      expect(
+        _point('Manual by HR').cancelReasonKey,
+        'points.cancelReason.other',
+      );
       expect(_point(null).cancelReasonKey, isNull);
     });
   });

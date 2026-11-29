@@ -8,7 +8,10 @@ import 'package:check_point_v2/features/admin/presentation/cubit/account_request
 
 /// Loads the next server page of account requests.
 class AdminAccountRequestsLoadMoreWidget extends StatelessWidget {
-  const AdminAccountRequestsLoadMoreWidget({required this.isLoading, super.key});
+  const AdminAccountRequestsLoadMoreWidget({
+    required this.isLoading,
+    super.key,
+  });
 
   final bool isLoading;
 
@@ -20,9 +23,9 @@ class AdminAccountRequestsLoadMoreWidget extends StatelessWidget {
       isLoading: isLoading,
       backgroundColor: AppColors.cardBackground,
       textColor: AppColors.brandInk,
-      onTap: () => context
-          .read<AdminAccountRequestsCubit>()
-          .loadRequests(newResponse: false),
+      onTap: () => context.read<AdminAccountRequestsCubit>().loadRequests(
+        newResponse: false,
+      ),
     ),
   );
 }

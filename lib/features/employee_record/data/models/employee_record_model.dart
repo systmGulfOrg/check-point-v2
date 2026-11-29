@@ -65,8 +65,10 @@ class RecordDayModel with _$RecordDayModel {
   const factory RecordDayModel({
     /// `YYYY-MM-DD`, parsed once in the data layer (§28).
     @RecordDayDateConverter() required DateTime date,
+
     /// working | weeklyOff | holiday | leave
     @Default('working') String dayType,
+
     /// present | late | lateCovered | earlyLeave | earlyCovered |
     /// lateAndEarly | absent | upcoming | none
     @Default('none') String status,
@@ -107,8 +109,10 @@ class RecordDayDateConverter implements JsonConverter<DateTime, String> {
 
 @freezed
 class RecordLeaveModel with _$RecordLeaveModel {
-  const factory RecordLeaveModel({required String id, @Default('') String typeName}) =
-      _RecordLeaveModel;
+  const factory RecordLeaveModel({
+    required String id,
+    @Default('') String typeName,
+  }) = _RecordLeaveModel;
 
   factory RecordLeaveModel.fromJson(Map<String, dynamic> json) =>
       _$RecordLeaveModelFromJson(json);
@@ -118,6 +122,7 @@ class RecordLeaveModel with _$RecordLeaveModel {
 class RecordPermitModel with _$RecordPermitModel {
   const factory RecordPermitModel({
     required String id,
+
     /// LateArrival | EarlyDeparture | Temporary
     @Default('') String permitType,
     @Default('') String status,

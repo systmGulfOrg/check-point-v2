@@ -38,7 +38,8 @@ class EmployeeRecordBlocBuilderWidget extends StatelessWidget {
               if (record.days.isEmpty)
                 const AppMessageWidget(messageKey: 'record.empty')
               else
-                for (final day in record.days.reversed) EmployeeRecordDayTileWidget(day: day),
+                for (final day in record.days.reversed)
+                  EmployeeRecordDayTileWidget(day: day),
             ],
             _ => const [SizedBox.shrink()],
           },

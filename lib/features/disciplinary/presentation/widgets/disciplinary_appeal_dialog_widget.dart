@@ -36,9 +36,7 @@ class _DisciplinaryAppealDialogWidgetState
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       backgroundColor: AppColors.cardBackground,
       child: Padding(
         padding: EdgeInsets.all(20.r),

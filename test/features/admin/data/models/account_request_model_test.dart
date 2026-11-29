@@ -20,7 +20,11 @@ void main() {
     });
 
     test('still reads a v1 row with a numeric id', () {
-      final model = AccountRequestModel.fromJson({'id': 7, 'name': 'Sara', 'imageUrl': 'https://x/y.jpg'});
+      final model = AccountRequestModel.fromJson({
+        'id': 7,
+        'name': 'Sara',
+        'imageUrl': 'https://x/y.jpg',
+      });
       expect(model.id, 7);
       expect(model.thumb, 'https://x/y.jpg');
     });

@@ -45,24 +45,26 @@ class SupervisorLeaveRequestCardWidget extends StatelessWidget {
         : 'EM';
     final status = request.status?.toLowerCase() ?? 'pending';
     final isPending = status == 'pending';
-    final bool isAwaitingSecondManager = request.awaitingSecondManager ??
+    final bool isAwaitingSecondManager =
+        request.awaitingSecondManager ??
         (request.secondManagerId != null &&
             request.secondManagerId!.isNotEmpty &&
             request.secondManagerActionAt == null &&
             request.managerActionAt != null);
 
     final (statusKey, statusColor, statusBgColor) = switch (status) {
-      'pending' => isAwaitingSecondManager
-          ? (
-              'leaves.status.pendingSecondManager',
-              AppColors.warningOrange,
-              AppColors.softYellowBackground,
-            )
-          : (
-              'leaves.status.pending',
-              AppColors.warningOrange,
-              AppColors.softYellowBackground,
-            ),
+      'pending' =>
+        isAwaitingSecondManager
+            ? (
+                'leaves.status.pendingSecondManager',
+                AppColors.warningOrange,
+                AppColors.softYellowBackground,
+              )
+            : (
+                'leaves.status.pending',
+                AppColors.warningOrange,
+                AppColors.softYellowBackground,
+              ),
       'pendinghr' => (
         'leaves.status.pendingHR',
         AppColors.warningOrange,
@@ -144,11 +146,13 @@ class SupervisorLeaveRequestCardWidget extends StatelessWidget {
     }();
 
     final bool isHoldingActive = request.isHoldingActive ?? false;
-    final bool isObserverOnly = (request.adminsObserverOnly ?? false) &&
+    final bool isObserverOnly =
+        (request.adminsObserverOnly ?? false) &&
         (userRole == 'Admin' || userRole == 'HR') &&
         !isDirectManager;
 
-    final bool canApprove = !isOwnRequest &&
+    final bool canApprove =
+        !isOwnRequest &&
         isPending &&
         !isObserverOnly &&
         (isAwaitingSecondManager
@@ -156,16 +160,20 @@ class SupervisorLeaveRequestCardWidget extends StatelessWidget {
             : (isDirectManager && !isAwaitingSecondManager));
 
     // The server re-checks scope, self-revoke and "already ended".
-    final bool canRevoke = onRevoke != null &&
+    final bool canRevoke =
+        onRevoke != null &&
         !isOwnRequest &&
         status == 'approved' &&
-        (isDirectManager || isSecondManager || userRole == 'Admin' || userRole == 'HR');
+        (isDirectManager ||
+            isSecondManager ||
+            userRole == 'Admin' ||
+            userRole == 'HR');
 
     final String approveLabel = isAwaitingSecondManager
         ? 'leaves.approval.approveAsSecondManager'
         : (request.leaveWorkflow == 'direct_manager_only'
-            ? 'اعتماد نهائي'
-            : 'leaves.approval.approveAsManager');
+              ? 'اعتماد نهائي'
+              : 'leaves.approval.approveAsManager');
 
     final start = AppDateFormatter.formatDateString(request.startDate);
     final end = AppDateFormatter.formatDateString(request.endDate);
@@ -373,7 +381,10 @@ class SupervisorLeaveRequestCardWidget extends StatelessWidget {
                 ),
               ),
             ],
-            if (isPending && !isOwnRequest && isAwaitingSecondManager && !isSecondManager) ...[
+            if (isPending &&
+                !isOwnRequest &&
+                isAwaitingSecondManager &&
+                !isSecondManager) ...[
               hSpace(10),
               Container(
                 padding: EdgeInsets.all(10.r),

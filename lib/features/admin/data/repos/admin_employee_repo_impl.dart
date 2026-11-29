@@ -154,7 +154,9 @@ class AdminEmployeeRepoImpl implements AdminEmployeeRepo {
         itemCount: pageSize,
         index: page,
         status: status,
-        search: (search == null || search.trim().isEmpty) ? null : search.trim(),
+        search: (search == null || search.trim().isEmpty)
+            ? null
+            : search.trim(),
         sortDir: newestFirst ? 'desc' : 'asc',
       );
       return ApiResult.success(

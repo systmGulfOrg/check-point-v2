@@ -25,7 +25,10 @@ class EmployeeRecordButtonWidget extends StatelessWidget {
     onTap: () => Navigator.pushNamed(
       context,
       AppRoutes.employeeRecord,
-      arguments: EmployeeRecordArgs(employeeId: employeeId, employeeName: employeeName),
+      arguments: EmployeeRecordArgs(
+        employeeId: employeeId,
+        employeeName: employeeName,
+      ),
     ),
   );
 }

@@ -252,9 +252,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     ),
                     AppQuickActionTileWidget(
                       icon: Icons.devices_other_rounded,
-                      label: 'admin.pendingDevices.title'.tr(
-                        context: context,
-                      ),
+                      label: 'admin.pendingDevices.title'.tr(context: context),
                       badgeCount: pendingDevices,
                       onTap: () => Navigator.pushNamed(
                         context,

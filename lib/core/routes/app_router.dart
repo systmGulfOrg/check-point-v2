@@ -608,7 +608,9 @@ class AppRouter {
         );
       case AppRoutes.disciplinaryRecordViolation:
         return _slideRoute(
-          settings: const RouteSettings(name: AppRoutes.disciplinaryRecordViolation),
+          settings: const RouteSettings(
+            name: AppRoutes.disciplinaryRecordViolation,
+          ),
           child: BlocProvider<DisciplinaryCubit>(
             create: (_) => sl<DisciplinaryCubit>(),
             child: const AdminRecordViolationScreen(),
@@ -977,11 +979,14 @@ class AppRouter {
             ),
           );
         }
-        final recordArgs = (args as EmployeeRecordArgs?) ?? const EmployeeRecordArgs();
+        final recordArgs =
+            (args as EmployeeRecordArgs?) ?? const EmployeeRecordArgs();
         return _slideRoute(
           settings: const RouteSettings(name: AppRoutes.employeeRecord),
           child: BlocProvider<EmployeeRecordCubit>(
-            create: (_) => sl<EmployeeRecordCubit>()..load(forEmployee: recordArgs.employeeId),
+            create: (_) =>
+                sl<EmployeeRecordCubit>()
+                  ..load(forEmployee: recordArgs.employeeId),
             child: EmployeeRecordScreen(args: recordArgs),
           ),
         );

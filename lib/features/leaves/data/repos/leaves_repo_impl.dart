@@ -301,7 +301,8 @@ class LeavesRepoImpl implements LeavesRepo {
           'reason': body.reason,
       };
       final res = await api.submitShortLeaveRequest(jsonBody);
-      final json = (res is Map<String, dynamic> && res['value'] is Map<String, dynamic>)
+      final json =
+          (res is Map<String, dynamic> && res['value'] is Map<String, dynamic>)
           ? res['value'] as Map<String, dynamic>
           : (res is Map<String, dynamic> ? res : <String, dynamic>{});
       return ApiResult.success(ShortLeaveModel.fromJson(json));

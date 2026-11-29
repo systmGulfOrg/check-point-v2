@@ -18,14 +18,46 @@ class EmployeeRecordTotalsWidget extends StatelessWidget {
       spacing: 8.w,
       runSpacing: 8.h,
       children: [
-        EmployeeRecordTotalChipWidget(labelKey: 'record.totals.present', value: totals.presentDays, color: AppColors.success),
-        EmployeeRecordTotalChipWidget(labelKey: 'record.totals.late', value: totals.lateDays, color: AppColors.error),
-        EmployeeRecordTotalChipWidget(labelKey: 'record.totals.covered', value: totals.coveredDays, color: AppColors.success),
-        EmployeeRecordTotalChipWidget(labelKey: 'record.totals.absent', value: totals.absentDays, color: AppColors.error),
-        EmployeeRecordTotalChipWidget(labelKey: 'record.totals.leave', value: totals.leaveDays, color: AppColors.info),
-        EmployeeRecordTotalChipWidget(labelKey: 'record.totals.holiday', value: totals.holidayDays, color: AppColors.purpleText),
-        EmployeeRecordTotalChipWidget(labelKey: 'record.totals.weeklyOff', value: totals.weeklyOffDays, color: AppColors.textSecondary),
-        EmployeeRecordTotalChipWidget(labelKey: 'record.totals.permits', value: totals.permits, color: AppColors.brandInk),
+        EmployeeRecordTotalChipWidget(
+          labelKey: 'record.totals.present',
+          value: totals.presentDays,
+          color: AppColors.success,
+        ),
+        EmployeeRecordTotalChipWidget(
+          labelKey: 'record.totals.late',
+          value: totals.lateDays,
+          color: AppColors.error,
+        ),
+        EmployeeRecordTotalChipWidget(
+          labelKey: 'record.totals.covered',
+          value: totals.coveredDays,
+          color: AppColors.success,
+        ),
+        EmployeeRecordTotalChipWidget(
+          labelKey: 'record.totals.absent',
+          value: totals.absentDays,
+          color: AppColors.error,
+        ),
+        EmployeeRecordTotalChipWidget(
+          labelKey: 'record.totals.leave',
+          value: totals.leaveDays,
+          color: AppColors.info,
+        ),
+        EmployeeRecordTotalChipWidget(
+          labelKey: 'record.totals.holiday',
+          value: totals.holidayDays,
+          color: AppColors.purpleText,
+        ),
+        EmployeeRecordTotalChipWidget(
+          labelKey: 'record.totals.weeklyOff',
+          value: totals.weeklyOffDays,
+          color: AppColors.textSecondary,
+        ),
+        EmployeeRecordTotalChipWidget(
+          labelKey: 'record.totals.permits',
+          value: totals.permits,
+          color: AppColors.brandInk,
+        ),
       ],
     ),
   );

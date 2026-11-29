@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:easy_localization/easy_localization.dart';
 
 import 'package:check_point_v2/core/core.dart';
+import 'package:check_point_v2/features/leaves/data/models/leave_balance_model.dart';
 
 /// Display name for a leave type as the API sends it (English, Arabic or a
 /// translation key).
@@ -60,3 +61,20 @@ bool isPendingLeaveStatus(String status) => switch (status.toLowerCase()) {
         AppColors.softYellowBackground,
       ),
     };
+
+/// The balance to headline on the home screen: annual leave when there is
+/// one, otherwise the largest allocation.
+LeaveBalanceModel? headlineLeaveBalance(List<LeaveBalanceModel> balances) {
+  if (balances.isEmpty) return null;
+  for (final b in balances) {
+    final name = b.leaveTypeName.toLowerCase();
+    if (name.contains('annual') ||
+        name.contains('سنوي') ||
+        name.contains('اعتياد')) {
+      return b;
+    }
+  }
+  return balances.reduce(
+    (a, b) => a.totalAllocated >= b.totalAllocated ? a : b,
+  );
+}

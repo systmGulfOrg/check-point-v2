@@ -70,9 +70,9 @@ class _PendingAttendanceVerificationScreenState
               final reason = _reasonController.text.trim();
               Navigator.pop(ctx);
               context.read<PendingVerificationCubit>().reject(
-                    itemId,
-                    reason: reason.isEmpty ? null : reason,
-                  );
+                itemId,
+                reason: reason.isEmpty ? null : reason,
+              );
             },
             child: Text(
               'offline.reject'.tr(),
@@ -88,9 +88,7 @@ class _PendingAttendanceVerificationScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      appBar: AppBar(
-        title: Text('offline.pendingVerificationTitle'.tr()),
-      ),
+      appBar: AppBar(title: Text('offline.pendingVerificationTitle'.tr())),
       body: BlocConsumer<PendingVerificationCubit, PendingVerificationState>(
         listener: (context, state) {
           state.maybeWhen(

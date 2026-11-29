@@ -103,9 +103,9 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
           };
           final boardProject = switch (state) {
             ProjectsStateSuccess(:final projects) => projects.firstWhere(
-                (item) => item.id == project.id,
-                orElse: () => project,
-              ),
+              (item) => item.id == project.id,
+              orElse: () => project,
+            ),
             _ => project,
           };
 
@@ -202,18 +202,22 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
                         tasks: tasks,
                         cubit: cubit,
                         canManage: canManage,
-                        onTaskTap: (task) => _showTaskDetails(context, cubit, task),
+                        onTaskTap: (task) =>
+                            _showTaskDetails(context, cubit, task),
                         onEditTask: (task) => _editTask(context, cubit, task),
-                        onDeleteTask: (task) => _confirmDeleteTask(context, cubit, task),
+                        onDeleteTask: (task) =>
+                            _confirmDeleteTask(context, cubit, task),
                       )
                     : ProjectBoardKanbanViewWidget(
                         boardProject: boardProject,
                         tasks: tasks,
                         cubit: cubit,
                         canManage: canManage,
-                        onTaskTap: (task) => _showTaskDetails(context, cubit, task),
+                        onTaskTap: (task) =>
+                            _showTaskDetails(context, cubit, task),
                         onEditTask: (task) => _editTask(context, cubit, task),
-                        onDeleteTask: (task) => _confirmDeleteTask(context, cubit, task),
+                        onDeleteTask: (task) =>
+                            _confirmDeleteTask(context, cubit, task),
                       ),
               ),
             ],

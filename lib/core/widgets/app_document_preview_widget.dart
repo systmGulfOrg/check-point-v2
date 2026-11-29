@@ -47,8 +47,7 @@ class AppDocumentPreviewWidget extends StatelessWidget {
         ? '${AppConfig.baseUrl.replaceFirst(RegExp(r'/+$'), '')}$rawUrl'
         : rawUrl;
 
-    if (isImage &&
-        (trimmed.startsWith('/') || trimmed.startsWith('file://'))) {
+    if (isImage && (trimmed.startsWith('/') || trimmed.startsWith('file://'))) {
       try {
         final path = trimmed.replaceFirst('file://', '');
         final file = File(path);
