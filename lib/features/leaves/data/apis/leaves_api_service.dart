@@ -23,8 +23,11 @@ abstract class LeavesApiService {
   @POST(ApiConstants.leaveRequests)
   Future<dynamic> submitBackendLeaveRequest(@Body() Map<String, dynamic> body);
 
-  @GET('/api/v1/leaves/balances')
-  Future<List<LeaveBalanceModel>> getLeaveBalances();
+  /// Computed on the server from the entitlement and approved requests.
+  @GET(ApiConstants.myLeaveBalance)
+  Future<LeaveBalanceResponseModel> getLeaveBalances({
+    @Query('year') required int year,
+  });
 
   @GET('/api/v1/leaves/holidays')
   Future<OfficialHolidaysResponseModel> getOfficialHolidays({

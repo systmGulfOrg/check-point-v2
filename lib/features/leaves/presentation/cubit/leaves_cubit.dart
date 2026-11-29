@@ -78,10 +78,7 @@ class LeavesCubit extends SafeCubit<LeavesState> {
       failure: (_) => const <LeaveRequestModel>[],
     );
 
-    final balancesResult = await leavesRepo.getLeaveBalances(
-      types: types,
-      requests: requests,
-    );
+    final balancesResult = await leavesRepo.getLeaveBalances();
     final balances = balancesResult.when(
       success: (data) => data,
       failure: (_) => const <LeaveBalanceModel>[],

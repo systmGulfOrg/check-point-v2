@@ -129,21 +129,6 @@ class AdminLeaveRequestsCubit extends SafeCubit<AdminLeaveRequestsState> {
     );
   }
 
-  Future<bool> deleteRequest(dynamic requestId) async {
-    emit(const AdminLeaveRequestsState.loading());
-    final result = await leaveRequestsRepo.deleteLeaveRequest(requestId);
-    return result.when(
-      success: (_) async {
-        await loadAll();
-        return true;
-      },
-      failure: (failure) {
-        safeEmit(AdminLeaveRequestsState.error(failure.messageKey));
-        return false;
-      },
-    );
-  }
-
   Future<bool> addLeaveType(AddLeaveTypeRequestBody body) async {
     emit(const AdminLeaveRequestsState.loading());
     final result = await leaveRequestsRepo.addLeaveType(body);

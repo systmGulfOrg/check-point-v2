@@ -19,64 +19,31 @@ class LeavesRepoImpl implements LeavesRepo {
   final AuthSessionStorage sessionStorage;
 
   @override
-  Future<ApiResult<List<LeaveBalanceModel>>> getLeaveBalances({
-    List<LeaveTypeModel>? types,
-    List<LeaveRequestModel>? requests,
-  }) async {
+  Future<ApiResult<List<LeaveBalanceModel>>> getLeaveBalances() async {
     try {
-      final now = DateTime.now();
-      final leaveTypesList = (types != null && types.isNotEmpty)
-          ? types
-          : (await getLeaveTypes()).when(
-              success: (t) => t,
-              failure: (_) => const <LeaveTypeModel>[],
-            );
-      final requestsList = (requests != null)
-          ? requests
-          : (await getLeaveRequests()).when(
-              success: (r) => r,
-              failure: (_) => const <LeaveRequestModel>[],
-            );
-
-      if (leaveTypesList.isNotEmpty) {
-        final balances = leaveTypesList.map((lt) {
-          final total = lt.maxDaysPerYear ?? 21;
-          final used = requestsList
-              .where((r) {
-                final s = r.status.toLowerCase();
-                final isApproved =
-                    s == 'approved' ||
-                    s == 'approvedbyhr' ||
-                    s == 'approvedbymanager';
-                final matchesType =
-                    r.leaveTypeId == lt.id ||
-                    (r.leaveTypeName != null &&
-                        r.leaveTypeName!.trim().toLowerCase() ==
-                            lt.typeName.trim().toLowerCase());
-                return isApproved && matchesType;
-              })
-              .fold<int>(0, (sum, r) => sum + r.totalDays);
-
-          final remaining = (total - used).clamp(0, total);
-
-          return LeaveBalanceModel(
-            id: lt.id,
-            leaveTypeId: lt.id,
-            leaveTypeName: lt.typeName,
-            year: now.year,
-            totalAllocated: total,
-            usedBalance: used,
-            remainingBalance: remaining,
-            carriedOver: 0,
-          );
-        }).toList();
-
-        return ApiResult.success(balances);
-      }
-
-      return ApiResult.success(const <LeaveBalanceModel>[]);
-    } catch (e, _) {
-      return ApiResult.success(const <LeaveBalanceModel>[]);
+      final year = DateTime.now().year;
+      final response = await api.getLeaveBalances(year: year);
+      final rows = response.value?.balances ?? const <LeaveBalanceRowModel>[];
+      return ApiResult.success([
+        // Types without a yearly limit (no entitlement, nothing taken) have
+        // no balance to show.
+        for (final r in rows)
+          if (r.entitlement != null &&
+              (r.entitlement! > 0 || r.used > 0 || r.pending > 0))
+            LeaveBalanceModel(
+              id: r.leaveTypeId,
+              leaveTypeId: r.leaveTypeId,
+              leaveTypeName: r.typeName,
+              year: response.value?.year ?? year,
+              totalAllocated: r.entitlement!,
+              usedBalance: r.used,
+              remainingBalance: r.remaining ?? 0,
+              carriedOver: r.carriedOver,
+              pendingBalance: r.pending,
+            ),
+      ]);
+    } catch (e) {
+      return ApiResult.failure(ApiFailureMapper.map(e));
     }
   }
 

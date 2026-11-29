@@ -44,6 +44,21 @@ class LeaveBalanceRowWidget extends StatelessWidget {
               ),
             ],
           ),
+          if (balance.pendingBalance > 0) ...[
+            hSpace(4),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                'leaves.dashboard.pendingDays'.tr(
+                  context: context,
+                  args: ['${balance.pendingBalance}'],
+                ),
+                style: AppTextStyles.font12Regular.copyWith(
+                  color: AppColors.warningOrange,
+                ),
+              ),
+            ),
+          ],
           hSpace(8),
           ClipRRect(
             borderRadius: BorderRadius.circular(4.r),

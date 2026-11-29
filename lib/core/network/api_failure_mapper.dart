@@ -39,6 +39,11 @@ class ApiFailureMapper {
     'ERR_SELF_REVOKE': 'leaves.revoke.errors.self',
     'ERR_LEAVE_NOT_APPROVED': 'leaves.revoke.errors.notApproved',
     'ERR_LEAVE_ENDED': 'leaves.revoke.errors.ended',
+    'ERR_REQUEST_NOT_PENDING': 'leaves.errors.requestNotPending',
+    'ERR_NOT_REQUEST_OWNER': 'leaves.errors.notRequestOwner',
+    'ERR_LEAVE_ON_DAY_OFF': 'leaves.errors.onDayOff',
+    'ERR_NO_VALID_APPROVER': 'leaves.errors.noValidApprover',
+    'ERR_INSUFFICIENT_LEAVE_BALANCE': 'leaves.errors.insufficientBalance',
   };
 
   static ApiFailure map(Object error) {

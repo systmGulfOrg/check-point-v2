@@ -94,30 +94,27 @@ class _LeavesApiService implements LeavesApiService {
   }
 
   @override
-  Future<List<LeaveBalanceModel>> getLeaveBalances() async {
+  Future<LeaveBalanceResponseModel> getLeaveBalances({
+    required int year,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'year': year};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<LeaveBalanceModel>>(
+    final _options = _setStreamType<LeaveBalanceResponseModel>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/api/v1/leaves/balances',
+            '/api/v2/leave-balance',
             queryParameters: queryParameters,
             data: _data,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<LeaveBalanceModel> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late LeaveBalanceResponseModel _value;
     try {
-      _value = _result.data!
-          .map(
-            (dynamic i) =>
-                LeaveBalanceModel.fromJson(i as Map<String, dynamic>),
-          )
-          .toList();
+      _value = LeaveBalanceResponseModel.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
