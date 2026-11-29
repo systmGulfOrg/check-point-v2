@@ -22,6 +22,7 @@ class LeaveRequestCardWidget extends StatelessWidget {
     final status = request.status.toLowerCase();
 
     final (statusKey, statusColor, statusBg) = leaveStatusStyle(status);
+    final canDelete = onDelete != null && isPendingLeaveStatus(status);
 
     return Container(
       decoration: BoxDecoration(
@@ -86,7 +87,7 @@ class LeaveRequestCardWidget extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (onDelete != null) ...[
+                  if (canDelete) ...[
                     SizedBox(width: 4.w),
                     InkWell(
                       onTap: onDelete,

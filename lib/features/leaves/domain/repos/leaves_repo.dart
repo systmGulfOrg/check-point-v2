@@ -8,10 +8,8 @@ import '../../data/models/short_leave_model.dart';
 import '../../data/models/short_leave_request_body.dart';
 
 abstract class LeavesRepo {
-  Future<ApiResult<List<LeaveBalanceModel>>> getLeaveBalances({
-    List<LeaveTypeModel>? types,
-    List<LeaveRequestModel>? requests,
-  });
+  /// Server-computed balances for the signed-in employee (current year).
+  Future<ApiResult<List<LeaveBalanceModel>>> getLeaveBalances();
 
   Future<ApiResult<List<LeaveTypeModel>>> getLeaveTypes();
 

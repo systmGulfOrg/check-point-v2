@@ -126,7 +126,18 @@ class AdminLeaveRequestsListWidget extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = requests[index];
         final name = item.employeeName ?? 'Employee';
-        final (statusKey, statusColor, statusBgColor) = _mapStatus(item.status);
+        final isAwaitingSecondManager = item.awaitingSecondManager == true ||
+            (item.secondManagerId != null &&
+                item.secondManagerId!.isNotEmpty &&
+                item.secondManagerActionAt == null &&
+                item.managerActionAt != null);
+        final (statusKey, statusColor, statusBgColor) = isAwaitingSecondManager
+            ? (
+                'leaves.status.pendingSecondManager',
+                AppColors.warningOrange,
+                AppColors.softYellowBackground,
+              )
+            : _mapStatus(item.status);
 
         final requestData = AdminLeaveRequestData(
           initials: name.isNotEmpty ? name[0] : 'E',
@@ -180,31 +191,8 @@ class AdminLeaveRequestsListWidget extends StatelessWidget {
               }
             }
           },
-          onDelete: () {
-            final reqId = item.id ?? item.ulid;
-            if (reqId == null) return;
-            showDialog<bool>(
-              context: context,
-              builder: (dialogCtx) => AppDeleteConfirmationDialogWidget(
-                title: 'admin.leaveManagement.deleteTitle'.tr(
-                  context: dialogCtx,
-                ),
-                message: 'admin.leaveManagement.deleteMessage'.tr(
-                  context: dialogCtx,
-                ),
-                confirmLabel: 'admin.leaveManagement.deleteConfirm'.tr(
-                  context: dialogCtx,
-                ),
-                onConfirm: () async {
-                  Navigator.of(dialogCtx).pop(true);
-                },
-              ),
-            ).then((confirmed) {
-              if (confirmed == true) {
-                cubit.deleteRequest(reqId);
-              }
-            });
-          },
+          // No delete here: only the employee can withdraw their own
+          // request, and only while it is pending (enforced by the API).
         );
       },
     );

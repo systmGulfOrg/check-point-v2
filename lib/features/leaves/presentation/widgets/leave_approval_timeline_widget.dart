@@ -31,6 +31,10 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
     this.adminObjectionNote,
     this.adminsObserverOnly = false,
     this.leaveWorkflow,
+    this.secondManagerId,
+    this.secondManagerName,
+    this.secondManagerActionAt,
+    this.awaitingSecondManager = false,
   });
 
   factory LeaveApprovalTimelineWidget.fromModel({
@@ -67,6 +71,15 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
       adminObjectionNote: request.adminObjectionNote,
       adminsObserverOnly: request.adminsObserverOnly ?? false,
       leaveWorkflow: request.leaveWorkflow,
+      secondManagerId: request.secondManagerId,
+      secondManagerName: request.secondManagerName,
+      secondManagerActionAt: request.secondManagerActionAt != null
+          ? AppDateFormatter.formatDate(request.secondManagerActionAt!)
+          : null,
+      awaitingSecondManager: request.awaitingSecondManager ??
+          (request.secondManagerId != null &&
+              request.secondManagerActionAt == null &&
+              request.managerActionAt != null),
     );
   }
 
@@ -100,6 +113,15 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
       adminObjectionNote: request.adminObjectionNote,
       adminsObserverOnly: request.adminsObserverOnly ?? false,
       leaveWorkflow: request.leaveWorkflow,
+      secondManagerId: request.secondManagerId,
+      secondManagerName: request.secondManagerName,
+      secondManagerActionAt: AppDateFormatter.formatDateString(
+        request.secondManagerActionAt,
+      ),
+      awaitingSecondManager: request.awaitingSecondManager ??
+          (request.secondManagerId != null &&
+              request.secondManagerActionAt == null &&
+              request.managerActionAt != null),
     );
   }
 
@@ -124,6 +146,10 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
   final String? adminObjectionNote;
   final bool adminsObserverOnly;
   final String? leaveWorkflow;
+  final String? secondManagerId;
+  final String? secondManagerName;
+  final String? secondManagerActionAt;
+  final bool awaitingSecondManager;
 
   void _showAttachmentDialog(BuildContext context, String url) {
     AppDocumentViewerDialogWidget.show(
@@ -303,15 +329,37 @@ class LeaveApprovalTimelineWidget extends StatelessWidget {
           status: isHoldingActive && statusLower == 'pending'
               ? LeaveStepStatus.waiting
               : managerStatus,
-          isLast: leaveWorkflow == 'direct_manager_only',
+          isLast: leaveWorkflow == 'direct_manager_only' && secondManagerId == null,
         ),
+        if (secondManagerId != null)
+          LeaveTimelineStepWidget(
+            title: 'اعتماد المدير الأعلى',
+            actor: secondManagerName != null
+                ? (secondManagerActionAt != null ? '✓ $secondManagerName' : secondManagerName)
+                : (secondManagerActionAt != null
+                    ? 'leaves.approval.approved'.tr(context: context)
+                    : (statusLower == 'pending' && managerActionAt != null
+                        ? 'في انتظار اعتماد المدير الأعلى'
+                        : 'leaves.approval.waitingForManagerFirst'.tr(context: context))),
+            date: secondManagerActionAt,
+            status: secondManagerActionAt != null
+                ? (statusLower == 'rejectedbymanager' || statusLower == 'rejected'
+                    ? LeaveStepStatus.rejected
+                    : LeaveStepStatus.completed)
+                : (statusLower == 'pending' && managerActionAt != null
+                    ? LeaveStepStatus.inProgress
+                    : LeaveStepStatus.waiting),
+            isLast: leaveWorkflow == 'direct_manager_only',
+          ),
         if (leaveWorkflow != 'direct_manager_only')
           LeaveTimelineStepWidget(
             title: 'leaves.approval.stage2'.tr(context: context),
             actor: hrActor,
             date: hrActionAt,
             reason: hrRejectionReason,
-            status: hrStatus,
+            status: secondManagerId != null && secondManagerActionAt == null
+                ? LeaveStepStatus.waiting
+                : hrStatus,
             isLast: true,
           ),
 

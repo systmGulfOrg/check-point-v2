@@ -39,6 +39,12 @@ _$LeaveRequestModelImpl _$$LeaveRequestModelImplFromJson(
       ? null
       : DateTime.parse(json['hrActionAt'] as String),
   hrRejectionReason: json['hrRejectionReason'] as String?,
+  secondManagerId: json['secondManagerId'] as String?,
+  secondManagerName: json['secondManagerName'] as String?,
+  secondManagerActionAt: json['secondManagerActionAt'] == null
+      ? null
+      : DateTime.parse(json['secondManagerActionAt'] as String),
+  awaitingSecondManager: json['awaitingSecondManager'] as bool?,
   holdingUntil: json['holdingUntil'] as String?,
   isHoldingActive: json['isHoldingActive'] as bool?,
   holdingRemainingMinutes: (json['holdingRemainingMinutes'] as num?)?.toInt(),
@@ -76,6 +82,10 @@ Map<String, dynamic> _$$LeaveRequestModelImplToJson(
   'hrName': instance.hrName,
   'hrActionAt': instance.hrActionAt?.toIso8601String(),
   'hrRejectionReason': instance.hrRejectionReason,
+  'secondManagerId': instance.secondManagerId,
+  'secondManagerName': instance.secondManagerName,
+  'secondManagerActionAt': instance.secondManagerActionAt?.toIso8601String(),
+  'awaitingSecondManager': instance.awaitingSecondManager,
   'holdingUntil': instance.holdingUntil,
   'isHoldingActive': instance.isHoldingActive,
   'holdingRemainingMinutes': instance.holdingRemainingMinutes,

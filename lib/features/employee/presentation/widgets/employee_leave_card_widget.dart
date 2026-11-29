@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import 'package:check_point_v2/core/core.dart';
+import 'package:check_point_v2/features/leaves/presentation/leave_request_labels.dart';
 import 'package:check_point_v2/features/leaves/presentation/widgets/leave_timeline_step_widget.dart';
 import 'employee_leave_data.dart';
 
@@ -19,6 +20,7 @@ class EmployeeLeaveCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = leave.status.toLowerCase();
+    final canDelete = onDelete != null && isPendingLeaveStatus(status);
 
     final (statusKey, statusBg, statusText) = switch (status) {
       'approved' => (
@@ -189,7 +191,7 @@ class EmployeeLeaveCardWidget extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (onDelete != null) ...[
+                  if (canDelete) ...[
                     wSpace(8),
                     InkWell(
                       onTap: onDelete,

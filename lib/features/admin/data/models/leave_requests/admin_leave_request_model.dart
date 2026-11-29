@@ -34,6 +34,10 @@ class AdminLeaveRequestModel {
     this.hrName,
     this.hrActionAt,
     this.hrRejectionReason,
+    this.secondManagerId,
+    this.secondManagerName,
+    this.secondManagerActionAt,
+    this.awaitingSecondManager,
     this.holdingUntil,
     this.isHoldingActive,
     this.holdingRemainingMinutes,
@@ -72,6 +76,11 @@ class AdminLeaveRequestModel {
   @JsonKey(fromJson: legacyApiValueToString)
   final String? hrActionAt;
   final String? hrRejectionReason;
+  final String? secondManagerId;
+  final String? secondManagerName;
+  @JsonKey(fromJson: legacyApiValueToString)
+  final String? secondManagerActionAt;
+  final bool? awaitingSecondManager;
   final String? holdingUntil;
   final bool? isHoldingActive;
   final int? holdingRemainingMinutes;

@@ -24,6 +24,13 @@ String leaveTypeDisplayName(String? name) {
   return name;
 }
 
+/// A request can be withdrawn (deleted) by its owner only while no decision
+/// has been made. The server enforces the same rule.
+bool isPendingLeaveStatus(String status) => switch (status.toLowerCase()) {
+  'pending' || 'pendinghr' || 'pendingmanager' => true,
+  _ => false,
+};
+
 /// Translation key, text color and background for a leave request status.
 (String, Color, Color) leaveStatusStyle(String status) =>
     switch (status.toLowerCase()) {
