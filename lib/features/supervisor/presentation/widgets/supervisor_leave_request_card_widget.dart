@@ -45,13 +45,24 @@ class SupervisorLeaveRequestCardWidget extends StatelessWidget {
         : 'EM';
     final status = request.status?.toLowerCase() ?? 'pending';
     final isPending = status == 'pending';
+    final bool isAwaitingSecondManager = request.awaitingSecondManager ??
+        (request.secondManagerId != null &&
+            request.secondManagerId!.isNotEmpty &&
+            request.secondManagerActionAt == null &&
+            request.managerActionAt != null);
 
     final (statusKey, statusColor, statusBgColor) = switch (status) {
-      'pending' => (
-        'leaves.status.pending',
-        AppColors.warningOrange,
-        AppColors.softYellowBackground,
-      ),
+      'pending' => isAwaitingSecondManager
+          ? (
+              'leaves.status.pendingSecondManager',
+              AppColors.warningOrange,
+              AppColors.softYellowBackground,
+            )
+          : (
+              'leaves.status.pending',
+              AppColors.warningOrange,
+              AppColors.softYellowBackground,
+            ),
       'pendinghr' => (
         'leaves.status.pendingHR',
         AppColors.warningOrange,
@@ -121,21 +132,40 @@ class SupervisorLeaveRequestCardWidget extends StatelessWidget {
       return userRole == 'Admin' || userRole == 'Supervisor';
     }();
 
+    final bool isSecondManager = () {
+      final secondId = request.secondManagerId?.trim().toLowerCase();
+      final currentEmp = currentEmployeeId.trim().toLowerCase();
+      final currentUsr = currentUserId.trim().toLowerCase();
+      if (secondId != null && secondId.isNotEmpty) {
+        if (currentEmp.isNotEmpty && secondId == currentEmp) return true;
+        if (currentUsr.isNotEmpty && secondId == currentUsr) return true;
+      }
+      return false;
+    }();
+
     final bool isHoldingActive = request.isHoldingActive ?? false;
     final bool isObserverOnly = (request.adminsObserverOnly ?? false) &&
         (userRole == 'Admin' || userRole == 'HR') &&
         !isDirectManager;
 
-    final bool canApprove =
-        !isOwnRequest && isPending && isDirectManager && !isObserverOnly;
+    final bool canApprove = !isOwnRequest &&
+        isPending &&
+        !isObserverOnly &&
+        (isAwaitingSecondManager
+            ? isSecondManager
+            : (isDirectManager && !isAwaitingSecondManager));
+
     // The server re-checks scope, self-revoke and "already ended".
     final bool canRevoke = onRevoke != null &&
         !isOwnRequest &&
         status == 'approved' &&
-        (isDirectManager || userRole == 'Admin' || userRole == 'HR');
-    final String approveLabel = request.leaveWorkflow == 'direct_manager_only'
-        ? 'اعتماد نهائي'
-        : 'leaves.approval.approveAsManager';
+        (isDirectManager || isSecondManager || userRole == 'Admin' || userRole == 'HR');
+
+    final String approveLabel = isAwaitingSecondManager
+        ? 'leaves.approval.approveAsSecondManager'
+        : (request.leaveWorkflow == 'direct_manager_only'
+            ? 'اعتماد نهائي'
+            : 'leaves.approval.approveAsManager');
 
     final start = AppDateFormatter.formatDateString(request.startDate);
     final end = AppDateFormatter.formatDateString(request.endDate);
@@ -336,6 +366,37 @@ class SupervisorLeaveRequestCardWidget extends StatelessWidget {
                         'وضع المراقبة: اعتماد الإجازة محصور بالمدير المباشر حصراً. حساب الإدارة للمتابعة وتدوين الملاحظات.',
                         style: AppTextStyles.font11Medium.copyWith(
                           color: AppColors.brandPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (isPending && !isOwnRequest && isAwaitingSecondManager && !isSecondManager) ...[
+              hSpace(10),
+              Container(
+                padding: EdgeInsets.all(10.r),
+                decoration: BoxDecoration(
+                  color: AppColors.softYellowBackground,
+                  borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(
+                    color: AppColors.warningOrange.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.hourglass_top_rounded,
+                      size: 16.r,
+                      color: AppColors.warningOrange,
+                    ),
+                    wSpace(8),
+                    Expanded(
+                      child: Text(
+                        'الطلب في انتظار اعتماد المدير الأعلى${request.secondManagerName != null ? ' (${request.secondManagerName})' : ''}',
+                        style: AppTextStyles.font11Medium.copyWith(
+                          color: AppColors.brandInk,
                         ),
                       ),
                     ),

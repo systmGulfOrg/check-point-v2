@@ -37,6 +37,11 @@ class AdminLeaveRequestCardWidget extends StatelessWidget {
         hasDirectManager &&
         rawModel?.managerActionAt == null &&
         (statusLower == 'pending' || statusLower == 'pendingmanager');
+    final isAwaitingSecondManager = rawModel?.awaitingSecondManager == true ||
+        (rawModel?.secondManagerId != null &&
+            rawModel!.secondManagerId!.isNotEmpty &&
+            rawModel?.secondManagerActionAt == null &&
+            rawModel?.managerActionAt != null);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
@@ -290,6 +295,39 @@ class AdminLeaveRequestCardWidget extends StatelessWidget {
                           'leaves.approval.waitingForManagerFirst'.tr(
                             context: context,
                           ),
+                          style: AppTextStyles.font12Medium.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else if (isAwaitingSecondManager)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 8.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.softYellowBackground,
+                    borderRadius: BorderRadius.circular(10.r),
+                    border: Border.all(
+                      color: AppColors.warningOrange.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.hourglass_top_rounded,
+                        size: 18.r,
+                        color: AppColors.warningOrange,
+                      ),
+                      wSpace(8),
+                      Expanded(
+                        child: Text(
+                          'الطلب في انتظار اعتماد المدير الأعلى${rawModel?.secondManagerName != null ? ' (${rawModel!.secondManagerName})' : ''}',
                           style: AppTextStyles.font12Medium.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,

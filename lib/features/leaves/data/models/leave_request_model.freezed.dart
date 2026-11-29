@@ -45,6 +45,10 @@ mixin _$LeaveRequestModel {
   String? get hrName => throw _privateConstructorUsedError;
   DateTime? get hrActionAt => throw _privateConstructorUsedError;
   String? get hrRejectionReason => throw _privateConstructorUsedError;
+  String? get secondManagerId => throw _privateConstructorUsedError;
+  String? get secondManagerName => throw _privateConstructorUsedError;
+  DateTime? get secondManagerActionAt => throw _privateConstructorUsedError;
+  bool? get awaitingSecondManager => throw _privateConstructorUsedError;
   String? get holdingUntil => throw _privateConstructorUsedError;
   bool? get isHoldingActive => throw _privateConstructorUsedError;
   int? get holdingRemainingMinutes => throw _privateConstructorUsedError;
@@ -96,6 +100,10 @@ abstract class $LeaveRequestModelCopyWith<$Res> {
     String? hrName,
     DateTime? hrActionAt,
     String? hrRejectionReason,
+    String? secondManagerId,
+    String? secondManagerName,
+    DateTime? secondManagerActionAt,
+    bool? awaitingSecondManager,
     String? holdingUntil,
     bool? isHoldingActive,
     int? holdingRemainingMinutes,
@@ -146,6 +154,10 @@ class _$LeaveRequestModelCopyWithImpl<$Res, $Val extends LeaveRequestModel>
     Object? hrName = freezed,
     Object? hrActionAt = freezed,
     Object? hrRejectionReason = freezed,
+    Object? secondManagerId = freezed,
+    Object? secondManagerName = freezed,
+    Object? secondManagerActionAt = freezed,
+    Object? awaitingSecondManager = freezed,
     Object? holdingUntil = freezed,
     Object? isHoldingActive = freezed,
     Object? holdingRemainingMinutes = freezed,
@@ -253,6 +265,22 @@ class _$LeaveRequestModelCopyWithImpl<$Res, $Val extends LeaveRequestModel>
                 ? _value.hrRejectionReason
                 : hrRejectionReason // ignore: cast_nullable_to_non_nullable
                       as String?,
+            secondManagerId: freezed == secondManagerId
+                ? _value.secondManagerId
+                : secondManagerId // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            secondManagerName: freezed == secondManagerName
+                ? _value.secondManagerName
+                : secondManagerName // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            secondManagerActionAt: freezed == secondManagerActionAt
+                ? _value.secondManagerActionAt
+                : secondManagerActionAt // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            awaitingSecondManager: freezed == awaitingSecondManager
+                ? _value.awaitingSecondManager
+                : awaitingSecondManager // ignore: cast_nullable_to_non_nullable
+                      as bool?,
             holdingUntil: freezed == holdingUntil
                 ? _value.holdingUntil
                 : holdingUntil // ignore: cast_nullable_to_non_nullable
@@ -325,6 +353,10 @@ abstract class _$$LeaveRequestModelImplCopyWith<$Res>
     String? hrName,
     DateTime? hrActionAt,
     String? hrRejectionReason,
+    String? secondManagerId,
+    String? secondManagerName,
+    DateTime? secondManagerActionAt,
+    bool? awaitingSecondManager,
     String? holdingUntil,
     bool? isHoldingActive,
     int? holdingRemainingMinutes,
@@ -374,6 +406,10 @@ class __$$LeaveRequestModelImplCopyWithImpl<$Res>
     Object? hrName = freezed,
     Object? hrActionAt = freezed,
     Object? hrRejectionReason = freezed,
+    Object? secondManagerId = freezed,
+    Object? secondManagerName = freezed,
+    Object? secondManagerActionAt = freezed,
+    Object? awaitingSecondManager = freezed,
     Object? holdingUntil = freezed,
     Object? isHoldingActive = freezed,
     Object? holdingRemainingMinutes = freezed,
@@ -481,6 +517,22 @@ class __$$LeaveRequestModelImplCopyWithImpl<$Res>
             ? _value.hrRejectionReason
             : hrRejectionReason // ignore: cast_nullable_to_non_nullable
                   as String?,
+        secondManagerId: freezed == secondManagerId
+            ? _value.secondManagerId
+            : secondManagerId // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        secondManagerName: freezed == secondManagerName
+            ? _value.secondManagerName
+            : secondManagerName // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        secondManagerActionAt: freezed == secondManagerActionAt
+            ? _value.secondManagerActionAt
+            : secondManagerActionAt // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        awaitingSecondManager: freezed == awaitingSecondManager
+            ? _value.awaitingSecondManager
+            : awaitingSecondManager // ignore: cast_nullable_to_non_nullable
+                  as bool?,
         holdingUntil: freezed == holdingUntil
             ? _value.holdingUntil
             : holdingUntil // ignore: cast_nullable_to_non_nullable
@@ -546,6 +598,10 @@ class _$LeaveRequestModelImpl implements _LeaveRequestModel {
     this.hrName,
     this.hrActionAt,
     this.hrRejectionReason,
+    this.secondManagerId,
+    this.secondManagerName,
+    this.secondManagerActionAt,
+    this.awaitingSecondManager,
     this.holdingUntil,
     this.isHoldingActive,
     this.holdingRemainingMinutes,
@@ -616,6 +672,14 @@ class _$LeaveRequestModelImpl implements _LeaveRequestModel {
   @override
   final String? hrRejectionReason;
   @override
+  final String? secondManagerId;
+  @override
+  final String? secondManagerName;
+  @override
+  final DateTime? secondManagerActionAt;
+  @override
+  final bool? awaitingSecondManager;
+  @override
   final String? holdingUntil;
   @override
   final bool? isHoldingActive;
@@ -634,7 +698,7 @@ class _$LeaveRequestModelImpl implements _LeaveRequestModel {
 
   @override
   String toString() {
-    return 'LeaveRequestModel(id: $id, leaveTypeId: $leaveTypeId, leaveTypeName: $leaveTypeName, employeeId: $employeeId, startDate: $startDate, endDate: $endDate, totalDays: $totalDays, status: $status, reason: $reason, attachmentUrl: $attachmentUrl, createdAt: $createdAt, directManagerId: $directManagerId, directManagerName: $directManagerName, hasDirectManager: $hasDirectManager, rejectionReason: $rejectionReason, timeline: $timeline, managerId: $managerId, managerName: $managerName, managerActionAt: $managerActionAt, managerRejectionReason: $managerRejectionReason, hrId: $hrId, hrName: $hrName, hrActionAt: $hrActionAt, hrRejectionReason: $hrRejectionReason, holdingUntil: $holdingUntil, isHoldingActive: $isHoldingActive, holdingRemainingMinutes: $holdingRemainingMinutes, adminObjectionNote: $adminObjectionNote, adminObjectionBy: $adminObjectionBy, adminObjectionAt: $adminObjectionAt, adminsObserverOnly: $adminsObserverOnly, leaveWorkflow: $leaveWorkflow)';
+    return 'LeaveRequestModel(id: $id, leaveTypeId: $leaveTypeId, leaveTypeName: $leaveTypeName, employeeId: $employeeId, startDate: $startDate, endDate: $endDate, totalDays: $totalDays, status: $status, reason: $reason, attachmentUrl: $attachmentUrl, createdAt: $createdAt, directManagerId: $directManagerId, directManagerName: $directManagerName, hasDirectManager: $hasDirectManager, rejectionReason: $rejectionReason, timeline: $timeline, managerId: $managerId, managerName: $managerName, managerActionAt: $managerActionAt, managerRejectionReason: $managerRejectionReason, hrId: $hrId, hrName: $hrName, hrActionAt: $hrActionAt, hrRejectionReason: $hrRejectionReason, secondManagerId: $secondManagerId, secondManagerName: $secondManagerName, secondManagerActionAt: $secondManagerActionAt, awaitingSecondManager: $awaitingSecondManager, holdingUntil: $holdingUntil, isHoldingActive: $isHoldingActive, holdingRemainingMinutes: $holdingRemainingMinutes, adminObjectionNote: $adminObjectionNote, adminObjectionBy: $adminObjectionBy, adminObjectionAt: $adminObjectionAt, adminsObserverOnly: $adminsObserverOnly, leaveWorkflow: $leaveWorkflow)';
   }
 
   @override
@@ -683,6 +747,14 @@ class _$LeaveRequestModelImpl implements _LeaveRequestModel {
                 other.hrActionAt == hrActionAt) &&
             (identical(other.hrRejectionReason, hrRejectionReason) ||
                 other.hrRejectionReason == hrRejectionReason) &&
+            (identical(other.secondManagerId, secondManagerId) ||
+                other.secondManagerId == secondManagerId) &&
+            (identical(other.secondManagerName, secondManagerName) ||
+                other.secondManagerName == secondManagerName) &&
+            (identical(other.secondManagerActionAt, secondManagerActionAt) ||
+                other.secondManagerActionAt == secondManagerActionAt) &&
+            (identical(other.awaitingSecondManager, awaitingSecondManager) ||
+                other.awaitingSecondManager == awaitingSecondManager) &&
             (identical(other.holdingUntil, holdingUntil) ||
                 other.holdingUntil == holdingUntil) &&
             (identical(other.isHoldingActive, isHoldingActive) ||
@@ -732,6 +804,10 @@ class _$LeaveRequestModelImpl implements _LeaveRequestModel {
     hrName,
     hrActionAt,
     hrRejectionReason,
+    secondManagerId,
+    secondManagerName,
+    secondManagerActionAt,
+    awaitingSecondManager,
     holdingUntil,
     isHoldingActive,
     holdingRemainingMinutes,
@@ -785,6 +861,10 @@ abstract class _LeaveRequestModel implements LeaveRequestModel {
     final String? hrName,
     final DateTime? hrActionAt,
     final String? hrRejectionReason,
+    final String? secondManagerId,
+    final String? secondManagerName,
+    final DateTime? secondManagerActionAt,
+    final bool? awaitingSecondManager,
     final String? holdingUntil,
     final bool? isHoldingActive,
     final int? holdingRemainingMinutes,
@@ -846,6 +926,14 @@ abstract class _LeaveRequestModel implements LeaveRequestModel {
   DateTime? get hrActionAt;
   @override
   String? get hrRejectionReason;
+  @override
+  String? get secondManagerId;
+  @override
+  String? get secondManagerName;
+  @override
+  DateTime? get secondManagerActionAt;
+  @override
+  bool? get awaitingSecondManager;
   @override
   String? get holdingUntil;
   @override

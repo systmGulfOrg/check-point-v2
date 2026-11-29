@@ -1321,6 +1321,7 @@
     },
     "status": {
       "pending": "Pending Approval",
+      "pendingSecondManager": "Pending Second Manager",
       "pendingHR": "Pending HR Approval",
       "approved": "Approved",
       "rejectedByManager": "Rejected by Manager",
@@ -1434,8 +1435,10 @@
   "leaves.status.approved": "Approved",
   "leaves.status.cancelled": "Cancelled",
   "leaves.status.pending": "Pending Approval",
+  "leaves.status.pendingSecondManager": "Pending Second Manager",
   "leaves.status.pendingHR": "Pending HR Review",
   "leaves.status.pendingManager": "Pending Direct Manager",
+  "leaves.approval.approveAsSecondManager": "Approve as Second Manager",
   "leaves.status.rejected": "Rejected",
   "leaves.status.rejectedByHR": "Rejected by HR",
   "leaves.status.rejectedByManager": "Rejected by Manager",

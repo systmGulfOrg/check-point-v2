@@ -126,7 +126,18 @@ class AdminLeaveRequestsListWidget extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = requests[index];
         final name = item.employeeName ?? 'Employee';
-        final (statusKey, statusColor, statusBgColor) = _mapStatus(item.status);
+        final isAwaitingSecondManager = item.awaitingSecondManager == true ||
+            (item.secondManagerId != null &&
+                item.secondManagerId!.isNotEmpty &&
+                item.secondManagerActionAt == null &&
+                item.managerActionAt != null);
+        final (statusKey, statusColor, statusBgColor) = isAwaitingSecondManager
+            ? (
+                'leaves.status.pendingSecondManager',
+                AppColors.warningOrange,
+                AppColors.softYellowBackground,
+              )
+            : _mapStatus(item.status);
 
         final requestData = AdminLeaveRequestData(
           initials: name.isNotEmpty ? name[0] : 'E',
