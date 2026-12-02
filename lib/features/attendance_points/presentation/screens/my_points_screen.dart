@@ -43,7 +43,7 @@ class _MyPointsScreenState extends State<MyPointsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           'points.title'.tr(context: context),

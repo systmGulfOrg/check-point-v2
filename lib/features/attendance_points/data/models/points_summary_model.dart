@@ -22,7 +22,7 @@ class PointsLevelModel with _$PointsLevelModel {
   const factory PointsLevelModel({
     @Default('Bronze') String tier,
     @Default(0) int currentPoints,
-    @Default(101) int nextLevelPoints,
+    int? nextLevelPoints,
     @Default(0.0) double progress,
   }) = _PointsLevelModel;
 

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
@@ -65,6 +67,7 @@ class PointsStatCardWidget extends StatelessWidget {
           hSpace(12),
           Text(
             count,
+            textDirection: ui.TextDirection.ltr,
             style: AppTextStyles.font24Bold.copyWith(
               color: color,
               letterSpacing: 0.5,

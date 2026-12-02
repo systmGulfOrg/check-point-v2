@@ -5,6 +5,7 @@ import '../models/points_exchange_model.dart';
 import '../models/points_badge_model.dart';
 import '../models/points_leaderboard_model.dart';
 import '../models/admin_points_employee_model.dart';
+import '../models/admin_points_settings_model.dart';
 
 abstract class AttendancePointsRepo {
   Future<ApiResult<PointsSummaryModel>> getPointsSummary({String? employeeId});
@@ -32,5 +33,22 @@ abstract class AttendancePointsRepo {
     String? search,
     int page = 1,
     int limit = 50,
+  });
+
+  Future<ApiResult<AdminPointsSettingsModel>> getAdminPointsSettings();
+
+  Future<ApiResult<AdminPointsSettingsModel>> updateAdminPointsSettings(
+    AdminPointsSettingsModel settings,
+  );
+
+  Future<ApiResult<int>> recalculatePointsRange({
+    String? employeeId,
+    String? from,
+    String? to,
+  });
+
+  Future<ApiResult<void>> cancelPoint({
+    required String pointId,
+    required String reason,
   });
 }

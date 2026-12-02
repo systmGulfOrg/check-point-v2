@@ -86,4 +86,40 @@ class PointsCubit extends SafeCubit<PointsState> {
       failure: (_) {},
     );
   }
+
+  Future<({int? processedDays, String? errorKey})> reconcileEmployee(
+    String employeeId,
+  ) async {
+    final result = await pointsRepo.recalculatePointsRange(
+      employeeId: employeeId,
+    );
+    if (isClosed) return (processedDays: null, errorKey: null);
+    return result.when(
+      success: (count) async {
+        await loadAllPointsData(employeeId: employeeId);
+        return (processedDays: count, errorKey: null);
+      },
+      failure: (failure) =>
+          (processedDays: null, errorKey: failure.messageKey),
+    );
+  }
+
+  Future<String?> cancelPoint({
+    required String pointId,
+    required String reason,
+    required String employeeId,
+  }) async {
+    final result = await pointsRepo.cancelPoint(
+      pointId: pointId,
+      reason: reason,
+    );
+    if (isClosed) return null;
+    return result.when(
+      success: (_) async {
+        await loadAllPointsData(employeeId: employeeId);
+        return null;
+      },
+      failure: (failure) => failure.messageKey,
+    );
+  }
 }

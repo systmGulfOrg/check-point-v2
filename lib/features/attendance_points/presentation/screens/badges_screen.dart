@@ -18,7 +18,7 @@ class BadgesScreen extends StatelessWidget {
     final isArabic = context.locale.languageCode == 'ar';
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           'points.badgesTitle'.tr(context: context),

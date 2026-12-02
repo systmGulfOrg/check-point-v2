@@ -8,6 +8,7 @@ import '../models/points_exchange_model.dart';
 import '../models/points_badge_model.dart';
 import '../models/points_leaderboard_model.dart';
 import '../models/admin_points_employee_model.dart';
+import '../models/admin_points_settings_model.dart';
 
 part 'attendance_points_api_service.g.dart';
 
@@ -52,4 +53,21 @@ abstract class AttendancePointsApiService {
     @Query('page') int page = 1,
     @Query('limit') int limit = 50,
   });
+
+  @GET(ApiConstants.adminPointsSettings)
+  Future<AdminPointsSettingsResponseModel> getAdminPointsSettings();
+
+  @PUT(ApiConstants.adminPointsSettings)
+  Future<AdminPointsSettingsResponseModel> updateAdminPointsSettings(
+    @Body() Map<String, dynamic> body,
+  );
+
+  @POST(ApiConstants.adminPointsRecalculateRange)
+  Future<dynamic> recalculatePointsRange(@Body() Map<String, dynamic> body);
+
+  @POST('/api/v2/admin/points/{id}/cancel')
+  Future<dynamic> cancelPoint(
+    @Path('id') String id,
+    @Body() Map<String, dynamic> body,
+  );
 }
