@@ -31,7 +31,7 @@ _$PointsLevelModelImpl _$$PointsLevelModelImplFromJson(
 ) => _$PointsLevelModelImpl(
   tier: json['tier'] as String? ?? 'Bronze',
   currentPoints: (json['currentPoints'] as num?)?.toInt() ?? 0,
-  nextLevelPoints: (json['nextLevelPoints'] as num?)?.toInt() ?? 101,
+  nextLevelPoints: (json['nextLevelPoints'] as num?)?.toInt(),
   progress: (json['progress'] as num?)?.toDouble() ?? 0.0,
 );
 

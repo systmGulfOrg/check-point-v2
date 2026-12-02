@@ -34,7 +34,7 @@ class _AdminPointsScreenState extends State<AdminPointsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           'admin.points.title'.tr(context: context),
@@ -45,8 +45,33 @@ class _AdminPointsScreenState extends State<AdminPointsScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            onPressed: context.read<AdminPointsCubit>().loadEmployees,
-            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'points.admin.reconcile'.tr(context: context),
+            onPressed: () async {
+              final cubit = context.read<AdminPointsCubit>();
+              final res = await cubit.reconcileAll();
+              if (!context.mounted) return;
+              if (res.errorKey != null) {
+                CustomSnackBar.showError(
+                  context,
+                  message: res.errorKey!.tr(context: context),
+                );
+              } else {
+                CustomSnackBar.showSuccess(
+                  context,
+                  message: 'points.admin.reconcileDone'.tr(
+                    context: context,
+                    args: ['${res.processedDays ?? 0}'],
+                  ),
+                );
+              }
+            },
+            icon: const Icon(Icons.sync_rounded),
+          ),
+          IconButton(
+            tooltip: 'points.admin.settingsTitle'.tr(context: context),
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.adminPointsSettings),
+            icon: const Icon(Icons.tune_rounded),
           ),
         ],
       ),

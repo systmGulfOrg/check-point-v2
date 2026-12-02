@@ -8,7 +8,9 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:check_point_v2/features/admin/data/models/attendance/admin_attendance_model.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/employee_model.dart';
 import 'package:check_point_v2/features/admin/data/models/locations/customer_response_model.dart';
+import 'package:check_point_v2/features/admin/data/models/locations/customer_visit_model.dart';
 import 'package:check_point_v2/features/admin/data/models/locations/branch_response_model.dart';
+import 'package:check_point_v2/features/admin/data/repos/admin_customer_visits_repo.dart';
 import 'package:check_point_v2/features/employee/data/repos/employee_attendance_repo.dart';
 import 'package:check_point_v2/features/employee/domain/use_cases/employee_check_in_use_case.dart';
 import 'package:check_point_v2/features/employee/domain/use_cases/employee_check_out_use_case.dart';
@@ -24,6 +26,7 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
     required this.checkOutUseCase,
     required this.attendanceVerificationService,
     required this.overtimeRepo,
+    this.visitsRepo,
   }) : super(const EmployeeAttendanceState.initial()) {
     // Once queued punches reach the server, show the server's record instead.
     if (sl.isRegistered<AttendanceSyncService>()) {
@@ -41,10 +44,39 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
   final EmployeeCheckOutUseCase checkOutUseCase;
   final AttendanceVerificationService attendanceVerificationService;
   final OvertimeRepo overtimeRepo;
+  final AdminCustomerVisitsRepo? visitsRepo;
 
   AdminAttendanceModel? todayAttendance;
   EmployeeModel? employeeProfile;
   List<OvertimeRequestModel> todayOvertimeRequests = [];
+  List<CustomerVisitModel> todayCustomerVisits = const [];
+
+  bool get hasTodayCustomerVisits => todayCustomerVisits.isNotEmpty;
+
+  static List<CustomerVisitModel> filterTodayVisitsForEmployee(
+    List<CustomerVisitModel> visits,
+    EmployeeModel? profile, {
+    DateTime? now,
+  }) {
+    final todayStr = AppDateFormatter.formatYearMonthDay(now ?? DateTime.now());
+    final currentEmpId = profile?.id;
+    final currentEmpName = profile?.name?.trim().toLowerCase();
+
+    return visits.where((v) {
+      if (v.status == 'cancelled') return false;
+      final isToday =
+          v.visitDate == todayStr || v.visitDate?.startsWith(todayStr) == true;
+      if (!isToday) return false;
+
+      final isAttendeeId =
+          currentEmpId != null && v.attendees.contains(currentEmpId);
+      final isAttendeeName =
+          currentEmpName != null &&
+          v.attendees.any((a) => a.toLowerCase().contains(currentEmpName));
+      final isCreator = currentEmpId != null && v.createdBy == currentEmpId;
+      return isAttendeeId || isAttendeeName || isCreator;
+    }).toList();
+  }
 
   Future<EmployeeModel?> loadEmployeeProfile() async {
     final employeeId = await sessionStorage.readUserId();
@@ -128,15 +160,18 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
     List<LatLng> targetPolygon = const [],
   }) async {
     emit(const EmployeeAttendanceState.loading());
-    final isOnline = sl.isRegistered<ConnectivityCubit>()
-        ? sl<ConnectivityCubit>().state.isOnline
-        : true;
+    final connectivityCubit = sl.isRegistered<ConnectivityCubit>()
+        ? sl<ConnectivityCubit>()
+        : null;
+    final hasInterface = connectivityCubit?.hasNetworkInterface ?? true;
+    final isOnline = connectivityCubit?.state.isOnline ?? true;
+
     final verification = await attendanceVerificationService.verify(
       biometricReason: 'Verify your identity to check in',
       center: targetCenter,
       polygon: targetPolygon,
       requireLocation: area != 'Remote',
-      requirePlayIntegrity: isOnline,
+      requirePlayIntegrity: isOnline && hasInterface,
     );
     if (!verification.isAllowed) {
       safeEmit(EmployeeAttendanceState.error(verification.messageKey!));
@@ -144,49 +179,17 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
     }
     currentLocation = verification.location;
 
-    if (!isOnline) {
-      final clockSnapshot = await sl<DeviceClockService>().getClockSnapshot();
-      final db = sl<AppDatabase>();
-      final latestAnchor =
-          await (db.select(db.timeAnchors)
-                ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)])
-                ..limit(1))
-              .getSingleOrNull();
-
-      await sl<AttendanceSyncService>().enqueue(
-        type: 'in',
-        wallClock: clockSnapshot.wallClock,
-        monotonicMs: clockSnapshot.monotonicMs,
-        bootId: clockSnapshot.bootId,
-        anchorServerTime: latestAnchor?.serverTime,
-        anchorMonotonicMs: latestAnchor?.monotonicMs.toInt(),
-        anchorBootId: latestAnchor?.bootId,
-        latitude: currentLocation?.latitude,
-        longitude: currentLocation?.longitude,
-        accuracyM: verification.sample?.accuracy,
-        mockLocationDetected: verification.sample?.isMockFromNative ?? false,
+    // If device has absolutely no network interface (e.g. Airplane mode), enqueue offline directly
+    if (!hasInterface) {
+      await _enqueueOfflineCheckIn(
         area: area,
-        customerId: customerId ?? selectedTarget?.id?.toString(),
+        customerId: customerId,
+        verification: verification,
       );
-
-      final now = clockSnapshot.wallClock.toLocal();
-      final localDateStr =
-          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-      final localTimeStr =
-          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
-
-      final optimisticModel = AdminAttendanceModel(
-        clockInTime: localTimeStr,
-        attendanceDate: localDateStr,
-        area: area,
-        customerId: customerId ?? selectedTarget?.id?.toString(),
-        status: 'Present',
-      );
-      todayAttendance = optimisticModel;
-      safeEmit(EmployeeAttendanceState.checkInSuccess(optimisticModel));
       return;
     }
 
+    // Attempt live online check-in first whenever network interface is present
     final result = await checkInUseCase(
       area: area,
       customerId: customerId ?? selectedTarget?.id?.toString(),
@@ -196,14 +199,72 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
       selectedImageBase64: selectedImageBase64,
     );
 
-    result.when(
-      success: (data) {
+    await result.when(
+      success: (data) async {
         todayAttendance = data;
+        connectivityCubit?.markOnline();
         safeEmit(EmployeeAttendanceState.checkInSuccess(data));
       },
-      failure: (failure) =>
-          safeEmit(EmployeeAttendanceState.error(failure.messageKey)),
+      failure: (failure) async {
+        // Fall back to offline enqueue only on genuine network failure
+        if (failure.messageKey == 'errors.network') {
+          connectivityCubit?.markOffline();
+          await _enqueueOfflineCheckIn(
+            area: area,
+            customerId: customerId,
+            verification: verification,
+          );
+        } else {
+          safeEmit(EmployeeAttendanceState.error(failure.messageKey));
+        }
+      },
     );
+  }
+
+  Future<void> _enqueueOfflineCheckIn({
+    required String area,
+    String? customerId,
+    required AttendanceVerificationResult verification,
+  }) async {
+    final clockSnapshot = await sl<DeviceClockService>().getClockSnapshot();
+    final db = sl<AppDatabase>();
+    final latestAnchor =
+        await (db.select(db.timeAnchors)
+              ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)])
+              ..limit(1))
+            .getSingleOrNull();
+
+    await sl<AttendanceSyncService>().enqueue(
+      type: 'in',
+      wallClock: clockSnapshot.wallClock,
+      monotonicMs: clockSnapshot.monotonicMs,
+      bootId: clockSnapshot.bootId,
+      anchorServerTime: latestAnchor?.serverTime,
+      anchorMonotonicMs: latestAnchor?.monotonicMs.toInt(),
+      anchorBootId: latestAnchor?.bootId,
+      latitude: currentLocation?.latitude,
+      longitude: currentLocation?.longitude,
+      accuracyM: verification.sample?.accuracy,
+      mockLocationDetected: verification.sample?.isMockFromNative ?? false,
+      area: area,
+      customerId: customerId ?? selectedTarget?.id?.toString(),
+    );
+
+    final now = clockSnapshot.wallClock.toLocal();
+    final localDateStr =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final localTimeStr =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
+
+    final optimisticModel = AdminAttendanceModel(
+      clockInTime: localTimeStr,
+      attendanceDate: localDateStr,
+      area: area,
+      customerId: customerId ?? selectedTarget?.id?.toString(),
+      status: 'Present',
+    );
+    todayAttendance = optimisticModel;
+    safeEmit(EmployeeAttendanceState.checkInSuccess(optimisticModel));
   }
 
   Future<LatLng?> refreshCurrentLocation() async {
@@ -227,9 +288,12 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
     List<LatLng> targetPolygon = const [],
   }) async {
     emit(const EmployeeAttendanceState.loading());
-    final isOnline = sl.isRegistered<ConnectivityCubit>()
-        ? sl<ConnectivityCubit>().state.isOnline
-        : true;
+    final connectivityCubit = sl.isRegistered<ConnectivityCubit>()
+        ? sl<ConnectivityCubit>()
+        : null;
+    final hasInterface = connectivityCubit?.hasNetworkInterface ?? true;
+    final isOnline = connectivityCubit?.state.isOnline ?? true;
+
     final verification = await attendanceVerificationService.verify(
       biometricReason: 'Verify your identity to check out',
       center: targetCenter,
@@ -237,7 +301,7 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
       requireLocation:
           todayAttendance?.area != 'Remote' &&
           employeeProfile?.todayWorkMode != 'remote',
-      requirePlayIntegrity: isOnline,
+      requirePlayIntegrity: isOnline && hasInterface,
     );
     if (!verification.isAllowed) {
       safeEmit(EmployeeAttendanceState.error(verification.messageKey!));
@@ -245,64 +309,80 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
     }
     currentLocation = verification.location;
 
-    if (!isOnline) {
-      final clockSnapshot = await sl<DeviceClockService>().getClockSnapshot();
-      final db = sl<AppDatabase>();
-      final latestAnchor =
-          await (db.select(db.timeAnchors)
-                ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)])
-                ..limit(1))
-              .getSingleOrNull();
-
-      await sl<AttendanceSyncService>().enqueue(
-        type: 'out',
-        wallClock: clockSnapshot.wallClock,
-        monotonicMs: clockSnapshot.monotonicMs,
-        bootId: clockSnapshot.bootId,
-        anchorServerTime: latestAnchor?.serverTime,
-        anchorMonotonicMs: latestAnchor?.monotonicMs.toInt(),
-        anchorBootId: latestAnchor?.bootId,
-        latitude: currentLocation?.latitude,
-        longitude: currentLocation?.longitude,
-        accuracyM: verification.sample?.accuracy,
-        mockLocationDetected: verification.sample?.isMockFromNative ?? false,
-      );
-
-      final now = clockSnapshot.wallClock.toLocal();
-      final localDateStr =
-          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-      final localTimeStr =
-          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
-
-      final optimisticModel = AdminAttendanceModel(
-        id: todayAttendance?.id,
-        employeeId: todayAttendance?.employeeId,
-        employeeName: todayAttendance?.employeeName,
-        clockInTime: todayAttendance?.clockInTime,
-        clockOutTime: localTimeStr,
-        attendanceDate: todayAttendance?.attendanceDate ?? localDateStr,
-        area: todayAttendance?.area,
-        status: 'Present',
-      );
-      todayAttendance = optimisticModel;
-      safeEmit(EmployeeAttendanceState.checkOutSuccess(optimisticModel));
+    // If device has absolutely no network interface (e.g. Airplane mode), enqueue offline directly
+    if (!hasInterface) {
+      await _enqueueOfflineCheckOut(verification: verification);
       return;
     }
 
+    // Attempt live online check-out first whenever network interface is present
     final result = await checkOutUseCase(
       selectedImageBase64: selectedImageBase64,
       currentLocation: currentLocation,
       sample: verification.sample,
     );
 
-    result.when(
-      success: (data) {
+    await result.when(
+      success: (data) async {
         todayAttendance = data;
+        connectivityCubit?.markOnline();
         safeEmit(EmployeeAttendanceState.checkOutSuccess(data));
       },
-      failure: (failure) =>
-          safeEmit(EmployeeAttendanceState.error(failure.messageKey)),
+      failure: (failure) async {
+        // Fall back to offline enqueue only on genuine network failure
+        if (failure.messageKey == 'errors.network') {
+          connectivityCubit?.markOffline();
+          await _enqueueOfflineCheckOut(verification: verification);
+        } else {
+          safeEmit(EmployeeAttendanceState.error(failure.messageKey));
+        }
+      },
     );
+  }
+
+  Future<void> _enqueueOfflineCheckOut({
+    required AttendanceVerificationResult verification,
+  }) async {
+    final clockSnapshot = await sl<DeviceClockService>().getClockSnapshot();
+    final db = sl<AppDatabase>();
+    final latestAnchor =
+        await (db.select(db.timeAnchors)
+              ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)])
+              ..limit(1))
+            .getSingleOrNull();
+
+    await sl<AttendanceSyncService>().enqueue(
+      type: 'out',
+      wallClock: clockSnapshot.wallClock,
+      monotonicMs: clockSnapshot.monotonicMs,
+      bootId: clockSnapshot.bootId,
+      anchorServerTime: latestAnchor?.serverTime,
+      anchorMonotonicMs: latestAnchor?.monotonicMs.toInt(),
+      anchorBootId: latestAnchor?.bootId,
+      latitude: currentLocation?.latitude,
+      longitude: currentLocation?.longitude,
+      accuracyM: verification.sample?.accuracy,
+      mockLocationDetected: verification.sample?.isMockFromNative ?? false,
+    );
+
+    final now = clockSnapshot.wallClock.toLocal();
+    final localDateStr =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final localTimeStr =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
+
+    final optimisticModel = AdminAttendanceModel(
+      id: todayAttendance?.id,
+      employeeId: todayAttendance?.employeeId,
+      employeeName: todayAttendance?.employeeName,
+      clockInTime: todayAttendance?.clockInTime,
+      clockOutTime: localTimeStr,
+      attendanceDate: todayAttendance?.attendanceDate ?? localDateStr,
+      area: todayAttendance?.area,
+      status: 'Present',
+    );
+    todayAttendance = optimisticModel;
+    safeEmit(EmployeeAttendanceState.checkOutSuccess(optimisticModel));
   }
 
   List<AdminAttendanceModel> _allHistoryRecords = [];
@@ -375,6 +455,28 @@ class EmployeeAttendanceCubit extends SafeCubit<EmployeeAttendanceState> {
       queuedToday: queuedToday,
       today: now,
     );
+
+    if (sessionStorage.isFeatureEnabled('customer_visits')) {
+      final resolvedVisitsRepo =
+          visitsRepo ??
+          (sl.isRegistered<AdminCustomerVisitsRepo>()
+              ? sl<AdminCustomerVisitsRepo>()
+              : null);
+      if (resolvedVisitsRepo != null) {
+        try {
+          final visitsResult = await resolvedVisitsRepo.getAllVisits();
+          visitsResult.when(
+            success: (visits) => todayCustomerVisits =
+                filterTodayVisitsForEmployee(visits, employeeProfile, now: now),
+            failure: (_) => todayCustomerVisits = const [],
+          );
+        } catch (_) {
+          todayCustomerVisits = const [];
+        }
+      }
+    } else {
+      todayCustomerVisits = const [];
+    }
 
     _applyFilters();
   }

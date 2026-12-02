@@ -137,7 +137,7 @@ class _LeavesDashboardScreenState extends State<LeavesDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         centerTitle: false,
         title: Text(

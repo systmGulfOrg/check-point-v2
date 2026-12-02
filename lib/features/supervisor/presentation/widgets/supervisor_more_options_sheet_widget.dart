@@ -17,6 +17,8 @@ class SupervisorMoreOptionsSheetWidget extends StatelessWidget {
     required this.onRemoteWorkTap,
     this.onCustomersTap,
     this.onPlansTap,
+    this.onPendingVerificationTap,
+    this.onRollCallTap,
     super.key,
   });
 
@@ -26,6 +28,8 @@ class SupervisorMoreOptionsSheetWidget extends StatelessWidget {
   final VoidCallback onNotificationsTap;
   final VoidCallback onProfileTap;
   final VoidCallback onRemoteWorkTap;
+  final VoidCallback? onPendingVerificationTap;
+  final VoidCallback? onRollCallTap;
 
   @override
   Widget build(BuildContext context) {
@@ -115,10 +119,14 @@ class SupervisorMoreOptionsSheetWidget extends StatelessWidget {
                   subtitleKey: 'supervisor.more.offlineSubtitle',
                   onTap: () {
                     Navigator.pop(context);
-                    Navigator.pushNamed(
-                      context,
-                      AppRoutes.pendingAttendanceVerification,
-                    );
+                    if (onPendingVerificationTap != null) {
+                      onPendingVerificationTap!();
+                    } else {
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.pendingAttendanceVerification,
+                      );
+                    }
                   },
                 ),
                 SupervisorMoreOptionWidget(
@@ -137,10 +145,14 @@ class SupervisorMoreOptionsSheetWidget extends StatelessWidget {
                     subtitleKey: 'contractorWorker.rollCall.subtitle',
                     onTap: () {
                       Navigator.pop(context);
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.supervisorWorkerRollCall,
-                      );
+                      if (onRollCallTap != null) {
+                        onRollCallTap!();
+                      } else {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoutes.supervisorWorkerRollCall,
+                        );
+                      }
                     },
                   ),
               ],

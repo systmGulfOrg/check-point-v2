@@ -24,7 +24,7 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
     return RequestAccountBlocListenerWidget(
       onSuccess: () => setState(() => requestSent = true),
       child: Scaffold(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.pageBackground,
         body: SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsetsDirectional.fromSTEB(20.w, 16.h, 20.w, 16.h),

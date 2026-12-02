@@ -1588,7 +1588,7 @@ class _AdminApiService implements AdminApiService {
 
   @override
   Future<AttendanceResponseModel> getAdminAttendance({
-    int itemCount = 1000,
+    int itemCount = 20,
     int index = 0,
   }) async {
     final _extra = <String, dynamic>{};

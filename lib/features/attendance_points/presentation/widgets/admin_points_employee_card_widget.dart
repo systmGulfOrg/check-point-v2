@@ -73,9 +73,9 @@ class AdminPointsEmployeeCardWidget extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_left_rounded,
+                  Icons.arrow_forward_ios_rounded,
                   color: AppColors.placeholder,
-                  size: 22.r,
+                  size: 16.r,
                 ),
               ],
             ),

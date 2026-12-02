@@ -13,6 +13,7 @@ class EmployeeTodayActionWidget extends StatelessWidget {
     required this.isTodayHoliday,
     required this.isTodayWeeklyOff,
     required this.onToggleCheckInOut,
+    this.hasTodayCustomerVisits = false,
     this.holidayGreeting,
     this.holidayName,
     super.key,
@@ -23,6 +24,7 @@ class EmployeeTodayActionWidget extends StatelessWidget {
   final bool isTodayHoliday;
   final bool isTodayWeeklyOff;
   final VoidCallback onToggleCheckInOut;
+  final bool hasTodayCustomerVisits;
   final String? holidayGreeting;
   final String? holidayName;
 
@@ -47,6 +49,9 @@ class EmployeeTodayActionWidget extends StatelessWidget {
       );
     }
     if (hasCheckedOut && !isCheckedIn) {
+      if (!hasTodayCustomerVisits) {
+        return const SizedBox.shrink();
+      }
       return CustomButton(
         key: const ValueKey<String>('today_customer_checkin_btn'),
         text: 'employee.home.checkInCustomerAction'.tr(context: context),

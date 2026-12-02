@@ -104,6 +104,7 @@ export 'widgets/custom_text_form_field.dart';
 export 'widgets/language_option_tile_widget.dart';
 export 'widgets/language_selection_sheet_widget.dart';
 export 'widgets/language_switcher_widget.dart';
+export 'widgets/lazy_indexed_stack.dart';
 export 'widgets/nav_bar_item_data.dart';
 export 'widgets/offline_banner_widget.dart';
 export 'widgets/push_tap_listener_widget.dart';

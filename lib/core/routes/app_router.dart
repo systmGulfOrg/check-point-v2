@@ -23,6 +23,7 @@ import 'package:check_point_v2/features/admin/presentation/cubit/locations/admin
 import 'package:check_point_v2/features/admin/presentation/cubit/customer_visits/admin_customer_visits_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/employee/admin_employees_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/leave_requests/admin_leave_requests_cubit.dart';
+import 'package:check_point_v2/features/admin/presentation/cubit/manual_permit/admin_manual_permit_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/plans/admin_plans_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/shifts_policies/admin_shifts_policies_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/subscription/admin_subscription_cubit.dart';
@@ -83,6 +84,7 @@ import 'package:check_point_v2/features/supervisor/presentation/screens/supervis
 import 'package:check_point_v2/features/attendance_points/data/models/points_summary_model.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/cubit/points_cubit.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/cubit/admin_points_cubit.dart';
+import 'package:check_point_v2/features/attendance_points/presentation/cubit/admin_points_settings_cubit.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/cubit/exchange_cubit.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/screens/my_points_screen.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/screens/point_exchange_screen.dart';
@@ -91,6 +93,7 @@ import 'package:check_point_v2/features/attendance_points/presentation/screens/b
 import 'package:check_point_v2/features/attendance_points/presentation/screens/leaderboard_screen.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/screens/admin_points_screen.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/screens/admin_employee_points_screen.dart';
+import 'package:check_point_v2/features/attendance_points/presentation/screens/admin_points_settings_screen.dart';
 import 'package:check_point_v2/features/supervisor/presentation/screens/supervisor_main_screen.dart';
 import 'package:check_point_v2/features/supervisor/presentation/screens/supervisor_notifications_screen.dart';
 import 'package:check_point_v2/features/notifications/presentation/screens/notifications_screen.dart';
@@ -187,6 +190,12 @@ class AppRouter {
 
   static Route<void> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case '/':
+      case '':
+        return onGenerateRoute(
+          const RouteSettings(name: AppRoutes.companyCode),
+        );
+
       case AppRoutes.adminEmployeeAudit:
         final employeeId = settings.arguments;
         if (employeeId is! String) {
@@ -396,6 +405,15 @@ class AppRouter {
           ),
         );
 
+      case AppRoutes.adminPointsSettings:
+        return _slideRoute(
+          settings: const RouteSettings(name: AppRoutes.adminPointsSettings),
+          child: BlocProvider<AdminPointsSettingsCubit>(
+            create: (_) => sl<AdminPointsSettingsCubit>()..load(),
+            child: const AdminPointsSettingsScreen(),
+          ),
+        );
+
       case AppRoutes.adminEmployeePoints:
         final employeeId = settings.arguments;
         if (employeeId is! String || employeeId.isEmpty) {
@@ -494,6 +512,9 @@ class AppRouter {
                 create: (_) => sl<AdminLeaveRequestsCubit>()..loadAll(),
               ),
               BlocProvider<LeavesCubit>(create: (_) => sl<LeavesCubit>()),
+              BlocProvider<AdminManualPermitCubit>(
+                create: (_) => sl<AdminManualPermitCubit>(),
+              ),
             ],
             child: const AdminLeaveManagementScreen(),
           ),
@@ -1071,6 +1092,7 @@ class AppRouter {
           ),
         );
       default:
+        debugPrint('AppRouter: Unknown route requested: "${settings.name}"');
         return _fadeRoute(
           settings: settings,
           child: const Scaffold(body: Center(child: Text('Unknown route'))),

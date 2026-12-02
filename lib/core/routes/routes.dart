@@ -54,6 +54,7 @@ class AppRoutes {
   static const String pointsLeaderboard = '/employee/points/leaderboard';
   static const String adminPoints = '/admin/points';
   static const String adminEmployeePoints = '/admin/points/employee';
+  static const String adminPointsSettings = '/admin/points/settings';
   static const String aiChat = '/ai/chat';
 
   static const String disciplinaryDeductions = '/disciplinary/deductions';

@@ -30,6 +30,20 @@ Future<void> main() async {
   };
   unawaited(syncService.syncPending());
 
+  AuthTokenInterceptor.onUnauthorized = () {
+    unawaited(sl<AuthSessionStorage>().clear());
+    final navigator = AppRouter.navigatorKey.currentState;
+    final context = AppRouter.navigatorKey.currentContext;
+    if (context != null) {
+      CustomSnackBar.showError(
+        context,
+        message: 'errors.unauthorized'.tr(context: context),
+        duration: const Duration(seconds: 4),
+      );
+    }
+    navigator?.pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+  };
+
   AuthTokenInterceptor.onTenantBlocked = (errorCode) {
     unawaited(sl<AuthSessionStorage>().clearTenant());
     final context = AppRouter.navigatorKey.currentContext;
@@ -85,6 +99,7 @@ Future<({String route, String? messageKey})> _resolveInitialRoute() async {
       };
       return (route: targetRoute, messageKey: null);
     }
+    await sessionStorage.clear();
   }
 
   try {

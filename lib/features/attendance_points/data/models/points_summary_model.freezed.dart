@@ -284,7 +284,7 @@ PointsLevelModel _$PointsLevelModelFromJson(Map<String, dynamic> json) {
 mixin _$PointsLevelModel {
   String get tier => throw _privateConstructorUsedError;
   int get currentPoints => throw _privateConstructorUsedError;
-  int get nextLevelPoints => throw _privateConstructorUsedError;
+  int? get nextLevelPoints => throw _privateConstructorUsedError;
   double get progress => throw _privateConstructorUsedError;
 
   /// Serializes this PointsLevelModel to a JSON map.
@@ -307,7 +307,7 @@ abstract class $PointsLevelModelCopyWith<$Res> {
   $Res call({
     String tier,
     int currentPoints,
-    int nextLevelPoints,
+    int? nextLevelPoints,
     double progress,
   });
 }
@@ -329,7 +329,7 @@ class _$PointsLevelModelCopyWithImpl<$Res, $Val extends PointsLevelModel>
   $Res call({
     Object? tier = null,
     Object? currentPoints = null,
-    Object? nextLevelPoints = null,
+    Object? nextLevelPoints = freezed,
     Object? progress = null,
   }) {
     return _then(
@@ -342,10 +342,10 @@ class _$PointsLevelModelCopyWithImpl<$Res, $Val extends PointsLevelModel>
                 ? _value.currentPoints
                 : currentPoints // ignore: cast_nullable_to_non_nullable
                       as int,
-            nextLevelPoints: null == nextLevelPoints
+            nextLevelPoints: freezed == nextLevelPoints
                 ? _value.nextLevelPoints
                 : nextLevelPoints // ignore: cast_nullable_to_non_nullable
-                      as int,
+                      as int?,
             progress: null == progress
                 ? _value.progress
                 : progress // ignore: cast_nullable_to_non_nullable
@@ -368,7 +368,7 @@ abstract class _$$PointsLevelModelImplCopyWith<$Res>
   $Res call({
     String tier,
     int currentPoints,
-    int nextLevelPoints,
+    int? nextLevelPoints,
     double progress,
   });
 }
@@ -389,7 +389,7 @@ class __$$PointsLevelModelImplCopyWithImpl<$Res>
   $Res call({
     Object? tier = null,
     Object? currentPoints = null,
-    Object? nextLevelPoints = null,
+    Object? nextLevelPoints = freezed,
     Object? progress = null,
   }) {
     return _then(
@@ -402,10 +402,10 @@ class __$$PointsLevelModelImplCopyWithImpl<$Res>
             ? _value.currentPoints
             : currentPoints // ignore: cast_nullable_to_non_nullable
                   as int,
-        nextLevelPoints: null == nextLevelPoints
+        nextLevelPoints: freezed == nextLevelPoints
             ? _value.nextLevelPoints
             : nextLevelPoints // ignore: cast_nullable_to_non_nullable
-                  as int,
+                  as int?,
         progress: null == progress
             ? _value.progress
             : progress // ignore: cast_nullable_to_non_nullable
@@ -421,7 +421,7 @@ class _$PointsLevelModelImpl implements _PointsLevelModel {
   const _$PointsLevelModelImpl({
     this.tier = 'Bronze',
     this.currentPoints = 0,
-    this.nextLevelPoints = 101,
+    this.nextLevelPoints,
     this.progress = 0.0,
   });
 
@@ -435,8 +435,7 @@ class _$PointsLevelModelImpl implements _PointsLevelModel {
   @JsonKey()
   final int currentPoints;
   @override
-  @JsonKey()
-  final int nextLevelPoints;
+  final int? nextLevelPoints;
   @override
   @JsonKey()
   final double progress;
@@ -486,7 +485,7 @@ abstract class _PointsLevelModel implements PointsLevelModel {
   const factory _PointsLevelModel({
     final String tier,
     final int currentPoints,
-    final int nextLevelPoints,
+    final int? nextLevelPoints,
     final double progress,
   }) = _$PointsLevelModelImpl;
 
@@ -498,7 +497,7 @@ abstract class _PointsLevelModel implements PointsLevelModel {
   @override
   int get currentPoints;
   @override
-  int get nextLevelPoints;
+  int? get nextLevelPoints;
   @override
   double get progress;
 

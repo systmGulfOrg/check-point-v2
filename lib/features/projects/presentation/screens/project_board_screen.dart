@@ -76,7 +76,7 @@ class _ProjectBoardScreenState extends State<ProjectBoardScreen> {
     final cubit = context.read<ProjectsCubit>();
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.textPrimary,

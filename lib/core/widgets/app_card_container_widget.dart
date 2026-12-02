@@ -23,7 +23,7 @@ class AppCardContainerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.circular(16.r);
+    final radius = borderRadius ?? BorderRadius.circular(18.r);
     final card = Container(
       margin: margin,
       padding: padding ?? EdgeInsets.all(14.r),
@@ -34,8 +34,8 @@ class AppCardContainerWidget extends StatelessWidget {
         boxShadow: const [
           BoxShadow(
             color: AppColors.shadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
         ],
       ),

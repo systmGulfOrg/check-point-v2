@@ -3,7 +3,7 @@ import 'package:check_point_v2/features/admin/data/models/attendance/admin_atten
 
 abstract class AdminAttendanceRepo {
   Future<ApiResult<List<AdminAttendanceModel>>> getAdminAttendance({
-    int itemCount = 1000,
+    int itemCount = 20,
     int index = 0,
   });
 

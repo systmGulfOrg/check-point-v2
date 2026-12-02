@@ -31,8 +31,13 @@ class AdminAttendanceCubit extends SafeCubit<AdminAttendanceState> {
   String? _selectedEmployeeId;
   int? _selectedDepartmentId;
   String _selectedStatus = 'all';
+  static const int pageSize = 20;
+
   Map<String, int?> _employeeDepartmentById = const {};
   bool _isLoadingAttendance = false;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
+  int _currentPage = 0;
 
   AdminAttendanceDateFilter get selectedDateFilter => _selectedDateFilter;
   DateTime? get customStartDate => _customStartDate;
@@ -42,6 +47,8 @@ class AdminAttendanceCubit extends SafeCubit<AdminAttendanceState> {
   int? get selectedDepartmentId => _selectedDepartmentId;
   String get selectedStatus => _selectedStatus;
   List<EmployeeModel> get employees => _employees;
+  bool get hasMore => _hasMore;
+  bool get isLoadingMore => _isLoadingMore;
 
   List<AdminAttendanceModel> get todayRecords {
     final now = DateTime.now();
@@ -114,7 +121,7 @@ class AdminAttendanceCubit extends SafeCubit<AdminAttendanceState> {
   }
 
   bool get isAttendanceLoaded => state.maybeWhen(
-    success: (_) => true,
+    success: (_, _, _) => true,
     actionSuccess: (_) => true,
     orElse: () => false,
   );
@@ -285,31 +292,73 @@ class AdminAttendanceCubit extends SafeCubit<AdminAttendanceState> {
 
   Future<void> loadAttendance() async {
     _isLoadingAttendance = true;
+    _isLoadingMore = false;
+    _currentPage = 0;
+    _hasMore = true;
     emit(const AdminAttendanceState.loading());
-    final result = await attendanceRepo.getAdminAttendance();
+    final result = await attendanceRepo.getAdminAttendance(
+      itemCount: pageSize,
+      index: 0,
+    );
+    if (isClosed) return;
     result.when(
       success: (data) {
         _allRecords = data;
+        _currentPage = 0;
+        _hasMore = data.length >= pageSize;
         _isLoadingAttendance = false;
         _emitFiltered();
       },
       failure: (failure) {
         _isLoadingAttendance = false;
+        _hasMore = false;
         safeEmit(AdminAttendanceState.error(failure.messageKey));
       },
     );
   }
 
-  Future<void> setDateFilter(
+  Future<void> loadMoreAttendance() async {
+    if (_isLoadingAttendance || _isLoadingMore || !_hasMore) return;
+    _isLoadingMore = true;
+    _emitFiltered();
+
+    final nextPage = _currentPage + 1;
+    final result = await attendanceRepo.getAdminAttendance(
+      itemCount: pageSize,
+      index: nextPage,
+    );
+    if (isClosed) return;
+
+    result.when(
+      success: (data) {
+        final existingIds = {
+          for (final record in _allRecords)
+            if (record.id != null) record.id!,
+        };
+        final incoming = data
+            .where((r) => r.id == null || !existingIds.contains(r.id))
+            .toList();
+        _allRecords = [..._allRecords, ...incoming];
+        _currentPage = nextPage;
+        _hasMore = data.length >= pageSize;
+        _isLoadingMore = false;
+        _emitFiltered();
+      },
+      failure: (_) {
+        _isLoadingMore = false;
+        _emitFiltered();
+      },
+    );
+  }
+
+  void setDateFilter(
     AdminAttendanceDateFilter filter, {
     DateTime? startDate,
     DateTime? endDate,
-  }) async {
+  }) {
     _selectedDateFilter = filter;
     _customStartDate = startDate;
     _customEndDate = endDate;
-    emit(const AdminAttendanceState.loading());
-    await Future<void>.delayed(const Duration(milliseconds: 150));
     _emitFiltered();
   }
 
@@ -394,7 +443,13 @@ class AdminAttendanceCubit extends SafeCubit<AdminAttendanceState> {
       }
     }).toList();
 
-    safeEmit(AdminAttendanceState.success(filtered));
+    safeEmit(
+      AdminAttendanceState.success(
+        filtered,
+        hasMore: _hasMore,
+        isLoadingMore: _isLoadingMore,
+      ),
+    );
   }
 
   DateTime? _parseDate(String? raw) {

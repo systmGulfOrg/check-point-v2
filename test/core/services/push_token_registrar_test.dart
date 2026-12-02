@@ -16,7 +16,10 @@ class _FakeNotificationsRepo implements NotificationsRepo {
   final deregisteredTokens = <String>[];
 
   @override
-  Future<ApiResult<NotificationPageModel>> getNotifications() async =>
+  Future<ApiResult<NotificationPageModel>> getNotifications({
+    int index = 0,
+    int itemCount = 50,
+  }) async =>
       const ApiResult.success(NotificationPageModel(items: [], unreadCount: 0));
 
   @override

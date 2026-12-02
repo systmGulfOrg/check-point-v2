@@ -344,7 +344,7 @@ class EmployeeAttendanceRepoImpl implements EmployeeAttendanceRepo {
       final response = await api.getAttendanceHistory(
         employeeId,
         itemCount: itemCount,
-        index: pageIndex * itemCount,
+        index: pageIndex,
       );
       final list = response.value?.list ?? [];
       if (pageIndex == 0 && list.isNotEmpty) {

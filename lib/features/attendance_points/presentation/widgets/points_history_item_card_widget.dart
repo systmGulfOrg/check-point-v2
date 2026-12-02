@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -7,9 +9,14 @@ import '../../data/models/points_history_model.dart';
 import 'points_history_reason_widget.dart';
 
 class PointsHistoryItemCardWidget extends StatelessWidget {
-  const PointsHistoryItemCardWidget({required this.item, super.key});
+  const PointsHistoryItemCardWidget({
+    required this.item,
+    this.onCancelTap,
+    super.key,
+  });
 
   final PointsHistoryItemModel item;
+  final VoidCallback? onCancelTap;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +71,7 @@ class PointsHistoryItemCardWidget extends StatelessWidget {
                 ),
                 child: Text(
                   '$sign${item.points}',
+                  textDirection: ui.TextDirection.ltr,
                   style: AppTextStyles.font14Bold.copyWith(
                     color: badgeColor,
                     decoration: isCancelled ? TextDecoration.lineThrough : null,
@@ -134,6 +142,26 @@ class PointsHistoryItemCardWidget extends StatelessWidget {
                       color: AppColors.error,
                     ),
                     overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              if (!isCancelled && onCancelTap != null)
+                TextButton.icon(
+                  onPressed: onCancelTap,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 4.h,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: Icon(Icons.cancel_outlined, size: 15.r),
+                  label: Text(
+                    'points.admin.cancelPoint'.tr(context: context),
+                    style: AppTextStyles.font11Bold.copyWith(
+                      color: AppColors.error,
+                    ),
                   ),
                 ),
             ],

@@ -15,7 +15,7 @@ class AdminEmployeePointsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           'admin.points.employeeDetails'.tr(context: context),
@@ -24,6 +24,31 @@ class AdminEmployeePointsScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: AppColors.white,
         elevation: 0,
+        actions: [
+          IconButton(
+            tooltip: 'points.admin.reconcile'.tr(context: context),
+            icon: const Icon(Icons.sync_rounded),
+            onPressed: () async {
+              final cubit = context.read<PointsCubit>();
+              final res = await cubit.reconcileEmployee(employeeId);
+              if (!context.mounted) return;
+              if (res.errorKey != null) {
+                CustomSnackBar.showError(
+                  context,
+                  message: res.errorKey!.tr(context: context),
+                );
+              } else {
+                CustomSnackBar.showSuccess(
+                  context,
+                  message: 'points.admin.reconcileDone'.tr(
+                    context: context,
+                    args: ['${res.processedDays ?? 0}'],
+                  ),
+                );
+              }
+            },
+          ),
+        ],
       ),
       body: RefreshIndicator(
         color: AppColors.brandPrimary,

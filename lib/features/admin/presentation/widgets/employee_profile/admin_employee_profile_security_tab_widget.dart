@@ -134,20 +134,32 @@ class AdminEmployeeProfileSecurityTabWidget extends StatelessWidget {
                 )
               else if (devices.isNotEmpty)
                 ...devices.map((d) {
+                  final rawModel = d.deviceModel?.trim() ?? '';
+                  final deviceTitle = (rawModel.isEmpty || rawModel == '0')
+                      ? 'employee.profile.mobileDevice'.tr(context: context)
+                      : rawModel;
                   return Container(
                     margin: EdgeInsets.only(bottom: 8.h),
                     padding: EdgeInsets.all(12.r),
                     decoration: BoxDecoration(
                       color: AppColors.pageBackground,
-                      borderRadius: BorderRadius.circular(12.r),
+                      borderRadius: BorderRadius.circular(14.r),
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.smartphone_rounded,
-                          size: 24.r,
-                          color: AppColors.brandPrimary,
+                        Container(
+                          width: 40.r,
+                          height: 40.r,
+                          decoration: BoxDecoration(
+                            color: AppColors.softBrandBackground,
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                          child: Icon(
+                            Icons.smartphone_rounded,
+                            size: 20.r,
+                            color: AppColors.brandPrimary,
+                          ),
                         ),
                         wSpace(12),
                         Expanded(
@@ -155,7 +167,7 @@ class AdminEmployeeProfileSecurityTabWidget extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                d.deviceModel ?? 'Mobile Device',
+                                deviceTitle,
                                 style: AppTextStyles.font13Medium.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -174,15 +186,17 @@ class AdminEmployeeProfileSecurityTabWidget extends StatelessWidget {
                         ),
                         Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 3.h,
+                            horizontal: 10.w,
+                            vertical: 4.h,
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.softGreenBackground,
-                            borderRadius: BorderRadius.circular(8.r),
+                            borderRadius: BorderRadius.circular(999.r),
                           ),
                           child: Text(
-                            'Active',
+                            'employee.profile.deviceActive'.tr(
+                              context: context,
+                            ),
                             style: AppTextStyles.font11Medium.copyWith(
                               color: AppColors.success,
                               fontWeight: FontWeight.bold,
@@ -198,15 +212,23 @@ class AdminEmployeeProfileSecurityTabWidget extends StatelessWidget {
                   padding: EdgeInsets.all(12.r),
                   decoration: BoxDecoration(
                     color: AppColors.pageBackground,
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(14.r),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.smartphone_rounded,
-                        size: 24.r,
-                        color: AppColors.brandPrimary,
+                      Container(
+                        width: 40.r,
+                        height: 40.r,
+                        decoration: BoxDecoration(
+                          color: AppColors.softBrandBackground,
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        child: Icon(
+                          Icons.smartphone_rounded,
+                          size: 20.r,
+                          color: AppColors.brandPrimary,
+                        ),
                       ),
                       wSpace(12),
                       Expanded(
@@ -214,7 +236,9 @@ class AdminEmployeeProfileSecurityTabWidget extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Primary Registered Device',
+                              'employee.profile.primaryRegisteredDevice'.tr(
+                                context: context,
+                              ),
                               style: AppTextStyles.font13Medium.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -233,15 +257,15 @@ class AdminEmployeeProfileSecurityTabWidget extends StatelessWidget {
                       ),
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 3.h,
+                          horizontal: 10.w,
+                          vertical: 4.h,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.softGreenBackground,
-                          borderRadius: BorderRadius.circular(8.r),
+                          borderRadius: BorderRadius.circular(999.r),
                         ),
                         child: Text(
-                          'Linked',
+                          'employee.profile.deviceLinked'.tr(context: context),
                           style: AppTextStyles.font11Medium.copyWith(
                             color: AppColors.success,
                             fontWeight: FontWeight.bold,

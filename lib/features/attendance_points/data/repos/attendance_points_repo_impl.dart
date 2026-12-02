@@ -6,6 +6,7 @@ import '../models/points_exchange_model.dart';
 import '../models/points_badge_model.dart';
 import '../models/points_leaderboard_model.dart';
 import '../models/admin_points_employee_model.dart';
+import '../models/admin_points_settings_model.dart';
 import 'attendance_points_repo.dart';
 
 class AttendancePointsRepoImpl implements AttendancePointsRepo {
@@ -119,6 +120,78 @@ class AttendancePointsRepoImpl implements AttendancePointsRepo {
             code != 'emp-0001';
       }).toList();
       return ApiResult.success(raw.copyWith(items: filteredItems));
+    } catch (e) {
+      return ApiResult.failure(ApiFailureMapper.map(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<AdminPointsSettingsModel>> getAdminPointsSettings() async {
+    try {
+      final response = await api.getAdminPointsSettings();
+      return ApiResult.success(
+        response.value ?? const AdminPointsSettingsModel(),
+      );
+    } catch (e) {
+      return ApiResult.failure(ApiFailureMapper.map(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<AdminPointsSettingsModel>> updateAdminPointsSettings(
+    AdminPointsSettingsModel settings,
+  ) async {
+    try {
+      final response = await api.updateAdminPointsSettings(settings.toJson());
+      if (response.value != null) {
+        return ApiResult.success(response.value!);
+      }
+      return ApiResult.failure(
+        ApiFailureMapper.fromMessages(
+          response.errors,
+          fallbackMessageKey: 'points.admin.settingsFailed',
+        ),
+      );
+    } catch (e) {
+      return ApiResult.failure(ApiFailureMapper.map(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<int>> recalculatePointsRange({
+    String? employeeId,
+    String? from,
+    String? to,
+  }) async {
+    try {
+      final response = await api.recalculatePointsRange(<String, dynamic>{
+        if (employeeId != null && employeeId.isNotEmpty)
+          'employeeId': employeeId,
+        if (from != null && from.isNotEmpty) 'from': from,
+        if (to != null && to.isNotEmpty) 'to': to,
+      });
+      if (response is Map<String, dynamic>) {
+        final value = response['value'];
+        if (value is Map<String, dynamic>) {
+          return ApiResult.success(
+            (value['processedDays'] as num?)?.toInt() ?? 0,
+          );
+        }
+      }
+      return const ApiResult.success(0);
+    } catch (e) {
+      return ApiResult.failure(ApiFailureMapper.map(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<void>> cancelPoint({
+    required String pointId,
+    required String reason,
+  }) async {
+    try {
+      await api.cancelPoint(pointId, <String, dynamic>{'reason': reason});
+      return const ApiResult.success(null);
     } catch (e) {
       return ApiResult.failure(ApiFailureMapper.map(e));
     }

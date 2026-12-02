@@ -7,11 +7,18 @@ import 'package:check_point_v2/features/admin/presentation/cubit/attendance/admi
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeAdminAttendanceRepo implements AdminAttendanceRepo {
+  final List<(int itemCount, int index)> calls = [];
+  Map<int, List<AdminAttendanceModel>> pages = {};
+
   @override
   Future<ApiResult<List<AdminAttendanceModel>>> getAdminAttendance({
-    int itemCount = 1000,
+    int itemCount = 20,
     int index = 0,
   }) async {
+    calls.add((itemCount, index));
+    if (pages.isNotEmpty) {
+      return ApiResult.success(pages[index] ?? const []);
+    }
     return ApiResult.success([
       AdminAttendanceModel(
         employeeId: 'present',
@@ -102,4 +109,43 @@ void main() {
       expect(todaySummary.absent, 1);
     },
   );
+
+  test('paginates with pageSize=20 and stops when page has fewer items', () async {
+    final today = DateTime.now().toIso8601String();
+    final repo = FakeAdminAttendanceRepo()
+      ..pages = {
+        0: List.generate(
+          20,
+          (i) => AdminAttendanceModel(
+            id: i + 1,
+            employeeId: 'e$i',
+            attendanceDate: today,
+            clockInTime: '09:00',
+          ),
+        ),
+        1: [
+          AdminAttendanceModel(
+            id: 21,
+            employeeId: 'e20',
+            attendanceDate: today,
+            clockInTime: '09:05',
+          ),
+        ],
+      };
+
+    final cubit = AdminAttendanceCubit(attendanceRepo: repo);
+    addTearDown(cubit.close);
+
+    await cubit.loadAttendance();
+    expect(repo.calls, [(20, 0)]);
+    expect(cubit.hasMore, isTrue);
+
+    await cubit.loadMoreAttendance();
+    expect(repo.calls, [(20, 0), (20, 1)]);
+    expect(cubit.hasMore, isFalse);
+
+    // Subsequent calls no-op cleanly once hasMore is false.
+    await cubit.loadMoreAttendance();
+    expect(repo.calls.length, 2);
+  });
 }

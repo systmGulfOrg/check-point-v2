@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
@@ -21,7 +22,7 @@ class ProfilePointsBadgeWidget extends StatelessWidget {
         border: AppColors.amberBorder,
         foreground: AppColors.amberDark,
       ),
-      'platinum' => (
+      'platinum' || 'diamond' => (
         background: AppColors.softPurpleBackground,
         border: AppColors.softPurpleBackground,
         foreground: AppColors.purpleText,
@@ -79,10 +80,10 @@ class ProfilePointsBadgeWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tier.toUpperCase(),
+                'points.tier.${tier.toUpperCase()}'.tr(context: context),
                 style: AppTextStyles.font10Bold.copyWith(
                   color: colors.foreground,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0.3,
                 ),
               ),
               Text(

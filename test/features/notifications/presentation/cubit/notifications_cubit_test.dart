@@ -28,7 +28,10 @@ class _FakeRepo implements NotificationsRepo {
   ];
 
   @override
-  Future<ApiResult<NotificationPageModel>> getNotifications() async {
+  Future<ApiResult<NotificationPageModel>> getNotifications({
+    int index = 0,
+    int itemCount = 50,
+  }) async {
     return ApiResult.success(
       NotificationPageModel(items: sampleItems, unreadCount: 2),
     );

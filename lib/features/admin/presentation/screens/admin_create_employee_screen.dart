@@ -520,7 +520,7 @@ class _AdminCreateEmployeeScreenState extends State<AdminCreateEmployeeScreen> {
   Widget build(BuildContext context) {
     if (isCreated) {
       return Scaffold(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.pageBackground,
         body: Center(
           child: Padding(
             padding: EdgeInsets.all(24.r),
@@ -563,7 +563,7 @@ class _AdminCreateEmployeeScreenState extends State<AdminCreateEmployeeScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,

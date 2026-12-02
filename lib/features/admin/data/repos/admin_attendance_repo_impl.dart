@@ -9,7 +9,7 @@ class AdminAttendanceRepoImpl implements AdminAttendanceRepo {
 
   @override
   Future<ApiResult<List<AdminAttendanceModel>>> getAdminAttendance({
-    int itemCount = 1000,
+    int itemCount = 20,
     int index = 0,
   }) async {
     try {

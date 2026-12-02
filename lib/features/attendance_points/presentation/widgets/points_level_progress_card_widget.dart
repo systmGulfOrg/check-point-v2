@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -14,18 +16,24 @@ class PointsLevelProgressCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = summary.level;
     final streak = summary.streak;
+    final tierUpper = level.tier.toUpperCase();
+    final isMaxTier =
+        tierUpper == 'DIAMOND' ||
+        level.nextLevelPoints == null ||
+        level.nextLevelPoints! <= level.currentPoints;
+    final effectiveProgress = isMaxTier ? 1.0 : level.progress.clamp(0.0, 1.0);
 
     return Container(
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
-        boxShadow: [
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: AppColors.shadow,
+            blurRadius: 14,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -41,20 +49,13 @@ class PointsLevelProgressCardWidget extends StatelessWidget {
                     width: 48.r,
                     height: 48.r,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.brandPrimary.withValues(alpha: 0.2),
-                          AppColors.brandPrimary.withValues(alpha: 0.05),
-                        ],
-                        begin: AlignmentDirectional.topStart,
-                        end: AlignmentDirectional.bottomEnd,
-                      ),
-                      shape: BoxShape.circle,
+                      color: AppColors.softBrandBackground,
+                      borderRadius: BorderRadius.circular(14.r),
                     ),
                     child: Icon(
                       Icons.stars_rounded,
                       color: AppColors.brandPrimary,
-                      size: 28.r,
+                      size: 26.r,
                     ),
                   ),
                   wSpace(14),
@@ -62,10 +63,8 @@ class PointsLevelProgressCardWidget extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        level.tier.toUpperCase(),
-                        style: AppTextStyles.font18Bold.copyWith(
-                          letterSpacing: 0.8,
-                        ),
+                        'points.tier.$tierUpper'.tr(context: context),
+                        style: AppTextStyles.font18Bold,
                       ),
                       hSpace(2),
                       Text(
@@ -117,9 +116,9 @@ class PointsLevelProgressCardWidget extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(8.r),
             child: LinearProgressIndicator(
-              value: level.progress.clamp(0.0, 1.0),
+              value: effectiveProgress,
               minHeight: 10.h,
-              backgroundColor: AppColors.border.withValues(alpha: 0.4),
+              backgroundColor: AppColors.border,
               valueColor: const AlwaysStoppedAnimation<Color>(
                 AppColors.brandPrimary,
               ),
@@ -129,20 +128,30 @@ class PointsLevelProgressCardWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'points.nextLevel'.tr(
-                  context: context,
-                  args: [
-                    (level.nextLevelPoints - level.currentPoints).toString(),
-                  ],
-                ),
-                style: AppTextStyles.font11Medium.copyWith(
-                  color: AppColors.textSecondary,
+              Expanded(
+                child: Text(
+                  isMaxTier
+                      ? 'points.maxTier'.tr(context: context)
+                      : 'points.nextLevel'.tr(
+                          context: context,
+                          args: [
+                            (level.nextLevelPoints! - level.currentPoints)
+                                .toString(),
+                          ],
+                        ),
+                  style: AppTextStyles.font12Medium.copyWith(
+                    color: isMaxTier
+                        ? AppColors.brandPrimary
+                        : AppColors.textSecondary,
+                  ),
                 ),
               ),
               Text(
-                '${(level.progress * 100).toInt()}%',
-                style: AppTextStyles.font11Bold.copyWith(
+                isMaxTier || level.nextLevelPoints == null
+                    ? '100%'
+                    : '${level.currentPoints} / ${level.nextLevelPoints}',
+                textDirection: ui.TextDirection.ltr,
+                style: AppTextStyles.font12Bold.copyWith(
                   color: AppColors.brandPrimary,
                 ),
               ),

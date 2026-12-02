@@ -13,6 +13,7 @@ class CustomSnackBar {
     required String message,
     Color? backgroundColor,
     Color? textColor,
+    Color? accentColor,
     IconData? icon,
     Duration duration = const Duration(seconds: 3),
   }) {
@@ -24,9 +25,11 @@ class CustomSnackBar {
     _overlayEntry = OverlayEntry(
       builder: (ctx) => TopSnackBarOverlayWidget(
         message: message,
-        backgroundColor: backgroundColor ?? AppColors.textPrimary,
+        backgroundColor: backgroundColor ?? AppColors.brandInk,
         textColor: textColor ?? AppColors.white,
-        icon: icon,
+        accentColor: accentColor ?? AppColors.brandPrimary,
+        icon: icon ?? Icons.info_outline_rounded,
+        duration: duration,
         onDismiss: dismiss,
       ),
     );
@@ -53,8 +56,9 @@ class CustomSnackBar {
     show(
       context,
       message: message,
-      backgroundColor: AppColors.success,
-      icon: Icons.check_circle_outline_rounded,
+      backgroundColor: AppColors.brandInk,
+      accentColor: AppColors.success,
+      icon: Icons.check_circle_rounded,
       duration: duration,
     );
   }
@@ -62,13 +66,44 @@ class CustomSnackBar {
   static void showError(
     BuildContext context, {
     required String message,
+    Duration duration = const Duration(seconds: 4),
+  }) {
+    show(
+      context,
+      message: message,
+      backgroundColor: AppColors.brandInk,
+      accentColor: AppColors.error,
+      icon: Icons.error_rounded,
+      duration: duration,
+    );
+  }
+
+  static void showWarning(
+    BuildContext context, {
+    required String message,
     Duration duration = const Duration(seconds: 3),
   }) {
     show(
       context,
       message: message,
-      backgroundColor: AppColors.error,
-      icon: Icons.error_outline_rounded,
+      backgroundColor: AppColors.brandInk,
+      accentColor: AppColors.warning,
+      icon: Icons.warning_amber_rounded,
+      duration: duration,
+    );
+  }
+
+  static void showInfo(
+    BuildContext context, {
+    required String message,
+    Duration duration = const Duration(seconds: 3),
+  }) {
+    show(
+      context,
+      message: message,
+      backgroundColor: AppColors.brandInk,
+      accentColor: AppColors.brandPrimary,
+      icon: Icons.notifications_active_rounded,
       duration: duration,
     );
   }

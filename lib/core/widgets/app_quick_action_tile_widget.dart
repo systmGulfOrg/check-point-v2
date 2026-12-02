@@ -75,7 +75,7 @@ class AppQuickActionTileWidget extends StatelessWidget {
               hSpace(6),
               Text(
                 label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.font12Regular.copyWith(

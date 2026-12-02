@@ -38,7 +38,7 @@ class _PointExchangeScreenState extends State<PointExchangeScreen> {
         confirmedGreen >= totalGreenCost && maxPossible > 0 && _quantity > 0;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           'points.exchangeTitle'.tr(context: context),

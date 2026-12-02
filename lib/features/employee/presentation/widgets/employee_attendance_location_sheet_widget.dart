@@ -146,28 +146,10 @@ class _EmployeeAttendanceLocationSheetWidgetState
       final result = await sl<AdminCustomerVisitsRepo>().getAllVisits();
       result.when(
         success: (data) {
-          final todayStr = AppDateFormatter.formatYearMonthDay(DateTime.now());
-          final currentEmpId = profile?.id;
-          final currentEmpName = profile?.name?.trim().toLowerCase();
-
-          visits = data.where((v) {
-            if (v.status == 'cancelled') return false;
-            final isToday =
-                v.visitDate == todayStr ||
-                v.visitDate?.startsWith(todayStr) == true;
-            if (!isToday) return false;
-
-            final isAttendeeId =
-                currentEmpId != null && v.attendees.contains(currentEmpId);
-            final isAttendeeName =
-                currentEmpName != null &&
-                v.attendees.any(
-                  (a) => a.toLowerCase().contains(currentEmpName),
-                );
-            final isCreator = v.createdBy == currentEmpId;
-            return isAttendeeId || isAttendeeName || isCreator;
-          }).toList();
-
+          visits = EmployeeAttendanceCubit.filterTodayVisitsForEmployee(
+            data,
+            profile,
+          );
           visits.sort((a, b) => _compareVisitTimes(a.visitTime, b.visitTime));
         },
         failure: (_) {},
@@ -492,797 +474,839 @@ class _EmployeeAttendanceLocationSheetWidgetState
         child: SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
-            child: SingleChildScrollView(
-              child: BlocBuilder<EmployeeAttendanceCubit, EmployeeAttendanceState>(
-                builder: (context, state) {
-                  final branches = switch (state) {
-                    EmployeeAttendanceStateBranchesLoaded(:final branches) =>
-                      branches,
-                    _ => const <BranchModel>[],
-                  };
-                  final customers = switch (state) {
-                    EmployeeAttendanceStateTargetsLoaded(:final targets) =>
-                      targets,
-                    _ => const <CustomerModel>[],
-                  };
-                  final isLoading = switch (state) {
-                    EmployeeAttendanceStateLoading() => true,
-                    _ => false,
-                  };
-                  switch (state) {
-                    case EmployeeAttendanceStateBranchesLoaded(:final branches):
-                      availableBranches = branches;
-                    case EmployeeAttendanceStateTargetsLoaded(:final targets):
-                      availableCustomers = targets;
-                    default:
-                      break;
+            child: BlocBuilder<EmployeeAttendanceCubit, EmployeeAttendanceState>(
+              builder: (context, state) {
+                final branches = switch (state) {
+                  EmployeeAttendanceStateBranchesLoaded(:final branches) =>
+                    branches,
+                  _ => const <BranchModel>[],
+                };
+                final customers = switch (state) {
+                  EmployeeAttendanceStateTargetsLoaded(:final targets) =>
+                    targets,
+                  _ => const <CustomerModel>[],
+                };
+                final isLoading = switch (state) {
+                  EmployeeAttendanceStateLoading() => true,
+                  _ => false,
+                };
+                switch (state) {
+                  case EmployeeAttendanceStateBranchesLoaded(:final branches):
+                    availableBranches = branches;
+                  case EmployeeAttendanceStateTargetsLoaded(:final targets):
+                    availableCustomers = targets;
+                  default:
+                    break;
+                }
+                final branchOptions = availableBranches.isNotEmpty
+                    ? availableBranches
+                    : branches;
+                final customerOptions = availableCustomers.isNotEmpty
+                    ? availableCustomers
+                    : customers;
+                final todayCustomerIds = todayVisits
+                    .map((visit) => visit.customerId)
+                    .whereType<String>()
+                    .toSet();
+                final sortedCustomerOptions = todayCustomerIds.isEmpty
+                    ? <CustomerModel>[]
+                    : customerOptions
+                          .where((item) => todayCustomerIds.contains(item.id))
+                          .toList();
+                sortedCustomerOptions.sort((a, b) {
+                  final visitA = todayVisits
+                      .where((v) => v.customerId == a.id)
+                      .firstOrNull;
+                  final visitB = todayVisits
+                      .where((v) => v.customerId == b.id)
+                      .firstOrNull;
+                  if (visitA != null && visitB != null) {
+                    return _compareVisitTimes(
+                      visitA.visitTime,
+                      visitB.visitTime,
+                    );
                   }
-                  final branchOptions = availableBranches.isNotEmpty
-                      ? availableBranches
-                      : branches;
-                  final customerOptions = availableCustomers.isNotEmpty
-                      ? availableCustomers
-                      : customers;
-                  final todayCustomerIds = todayVisits
-                      .map((visit) => visit.customerId)
-                      .whereType<String>()
-                      .toSet();
-                  final sortedCustomerOptions = todayCustomerIds.isEmpty
-                      ? <CustomerModel>[]
-                      : customerOptions
-                            .where((item) => todayCustomerIds.contains(item.id))
-                            .toList();
-                  sortedCustomerOptions.sort((a, b) {
-                    final visitA = todayVisits
-                        .where((v) => v.customerId == a.id)
-                        .firstOrNull;
-                    final visitB = todayVisits
-                        .where((v) => v.customerId == b.id)
-                        .firstOrNull;
-                    if (visitA != null && visitB != null) {
-                      return _compareVisitTimes(
-                        visitA.visitTime,
-                        visitB.visitTime,
-                      );
-                    }
-                    if (visitA != null) return -1;
-                    if (visitB != null) return 1;
-                    return (a.name ?? '').compareTo(b.name ?? '');
-                  });
+                  if (visitA != null) return -1;
+                  if (visitB != null) return 1;
+                  return (a.name ?? '').compareTo(b.name ?? '');
+                });
 
-                  if (type == 'Branch' &&
-                      branch == null &&
-                      branchOptions.isNotEmpty) {
-                    branch = branchOptions.first;
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      _focusTarget();
-                      _loadTargetAddress();
-                    });
+                if (type == 'Branch' &&
+                    branch == null &&
+                    branchOptions.isNotEmpty) {
+                  branch = branchOptions.first;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _focusTarget();
+                    _loadTargetAddress();
+                  });
+                }
+                if (type != 'Branch' &&
+                    customer == null &&
+                    sortedCustomerOptions.isNotEmpty) {
+                  if (todayScheduledVisit != null) {
+                    final matching = sortedCustomerOptions
+                        .where((c) => c.id == todayScheduledVisit!.customerId)
+                        .firstOrNull;
+                    customer = matching ?? sortedCustomerOptions.first;
+                  } else {
+                    customer = sortedCustomerOptions.first;
                   }
-                  if (type != 'Branch' &&
-                      customer == null &&
-                      sortedCustomerOptions.isNotEmpty) {
-                    if (todayScheduledVisit != null) {
-                      final matching = sortedCustomerOptions
-                          .where((c) => c.id == todayScheduledVisit!.customerId)
-                          .firstOrNull;
-                      customer = matching ?? sortedCustomerOptions.first;
-                    } else {
-                      customer = sortedCustomerOptions.first;
-                    }
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      _focusTarget();
-                      _loadTargetAddress();
-                    });
-                  }
-                  final points = targetPoints;
-                  final mapCenter =
-                      targetCenter ??
-                      userLocation ??
-                      const LatLng(30.0444, 31.2357);
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const AppSheetHandleWidget(),
-                      SizedBox(height: 12.h),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            widget.isCheckOut
-                                ? 'employee.home.checkOutAction'.tr()
-                                : 'employee.home.checkInAction'.tr(),
-                            style: AppTextStyles.font20Bold,
-                          ),
-                          IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: Icon(
-                              Icons.close_rounded,
-                              color: AppColors.textSecondary,
-                              size: 20.r,
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _focusTarget();
+                    _loadTargetAddress();
+                  });
+                }
+                final points = targetPoints;
+                final mapCenter =
+                    targetCenter ??
+                    userLocation ??
+                    const LatLng(30.0444, 31.2357);
+                final matchingCustomerVisit =
+                    todayScheduledVisit ??
+                    (customer != null
+                        ? todayVisits
+                              .where((v) => v.customerId == customer!.id)
+                              .firstOrNull
+                        : null);
+                final isCompletedVisit =
+                    type == 'Customer' &&
+                    matchingCustomerVisit != null &&
+                    (matchingCustomerVisit.status == 'visited' ||
+                        matchingCustomerVisit.status == 'completed');
+                final isOffline =
+                    sl.isRegistered<ConnectivityCubit>() &&
+                    !sl<ConnectivityCubit>().state.isOnline;
+                final isActionEnabled = type == 'Remote'
+                    ? true
+                    : points.isEmpty
+                    ? userLocation != null
+                    : userLocation != null && (isInside || isOffline);
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const AppSheetHandleWidget(),
+                        SizedBox(height: 8.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              widget.isCheckOut
+                                  ? 'employee.home.checkOutAction'.tr()
+                                  : 'employee.home.checkInAction'.tr(),
+                              style: AppTextStyles.font20Bold,
                             ),
-                          ),
-                        ],
-                      ),
-                      if (todayVisits.isNotEmpty) ...[
-                        hSpace(8),
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(12.r),
-                          decoration: BoxDecoration(
-                            color: AppColors.softBrandBackground,
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(
-                              color: AppColors.brandPrimary.withValues(
-                                alpha: 0.4,
+                            IconButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: AppColors.textSecondary,
+                                size: 20.r,
                               ),
                             ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.all(6.r),
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.brandPrimary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.route_rounded,
-                                      color: AppColors.white,
-                                      size: 15.r,
-                                    ),
-                                  ),
-                                  wSpace(8),
-                                  Expanded(
-                                    child: Text(
-                                      todayVisits.length == 1
-                                          ? 'زيارة عميل مجدولة اليوم'
-                                          : 'جدول زيارات اليوم (${todayVisits.length} زيارات مرتبة بالوقت)',
-                                      style: AppTextStyles.font12Bold.copyWith(
-                                        color: AppColors.brandPrimaryDark,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (todayVisits.isNotEmpty) ...[
                               hSpace(8),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
+                              Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.all(12.r),
+                                decoration: BoxDecoration(
+                                  color: AppColors.softBrandBackground,
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  border: Border.all(
+                                    color: AppColors.brandPrimary.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    for (
-                                      int i = 0;
-                                      i < todayVisits.length;
-                                      i++
-                                    ) ...[
-                                      if (i > 0)
-                                        Padding(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 4.w,
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: EdgeInsets.all(6.r),
+                                          decoration: const BoxDecoration(
+                                            color: AppColors.brandPrimary,
+                                            shape: BoxShape.circle,
                                           ),
                                           child: Icon(
-                                            Icons.arrow_back_rounded,
-                                            size: 14.r,
-                                            color: AppColors.placeholder,
+                                            Icons.route_rounded,
+                                            color: AppColors.white,
+                                            size: 15.r,
                                           ),
                                         ),
-                                      InkWell(
-                                        onTap: () {
-                                          setState(() {
-                                            todayScheduledVisit =
-                                                todayVisits[i];
-                                            final matchingCust =
-                                                sortedCustomerOptions
-                                                    .where(
-                                                      (c) =>
-                                                          c.id ==
-                                                          todayVisits[i]
-                                                              .customerId,
-                                                    )
-                                                    .firstOrNull;
-                                            if (matchingCust != null) {
-                                              customer = matchingCust;
-                                            }
-                                          });
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                                _focusTarget();
-                                                _loadTargetAddress();
-                                              });
-                                        },
-                                        borderRadius: BorderRadius.circular(
-                                          8.r,
+                                        wSpace(8),
+                                        Expanded(
+                                          child: Text(
+                                            todayVisits.length == 1
+                                                ? 'زيارة عميل مجدولة اليوم'
+                                                : 'جدول زيارات اليوم (${todayVisits.length} زيارات مرتبة بالوقت)',
+                                            style: AppTextStyles.font12Bold
+                                                .copyWith(
+                                                  color: AppColors
+                                                      .brandPrimaryDark,
+                                                ),
+                                          ),
                                         ),
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 10.w,
-                                            vertical: 6.h,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                todayScheduledVisit?.id ==
-                                                    todayVisits[i].id
-                                                ? AppColors.brandPrimary
-                                                : AppColors.cardBackground,
-                                            borderRadius: BorderRadius.circular(
-                                              8.r,
-                                            ),
-                                            border: Border.all(
-                                              color:
-                                                  todayScheduledVisit?.id ==
-                                                      todayVisits[i].id
-                                                  ? AppColors.brandPrimary
-                                                  : AppColors.border,
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                todayVisits[i].visitTime !=
-                                                            null &&
-                                                        todayVisits[i]
-                                                            .visitTime!
-                                                            .isNotEmpty
-                                                    ? '🕒 ${todayVisits[i].visitTime} '
-                                                    : '',
-                                                style: AppTextStyles.font11Bold
-                                                    .copyWith(
-                                                      color:
-                                                          todayScheduledVisit
-                                                                  ?.id ==
-                                                              todayVisits[i].id
-                                                          ? AppColors.white
-                                                          : AppColors
-                                                                .brandPrimary,
-                                                    ),
+                                      ],
+                                    ),
+                                    hSpace(8),
+                                    SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(
+                                        children: [
+                                          for (
+                                            int i = 0;
+                                            i < todayVisits.length;
+                                            i++
+                                          ) ...[
+                                            if (i > 0)
+                                              Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 4.w,
+                                                ),
+                                                child: Icon(
+                                                  Icons.arrow_back_rounded,
+                                                  size: 14.r,
+                                                  color: AppColors.placeholder,
+                                                ),
                                               ),
-                                              Text(
-                                                todayVisits[i].customerName ??
-                                                    'عميل',
-                                                style: AppTextStyles
-                                                    .font11Medium
-                                                    .copyWith(
-                                                      color:
-                                                          todayScheduledVisit
-                                                                  ?.id ==
-                                                              todayVisits[i].id
-                                                          ? AppColors.white
-                                                          : AppColors
-                                                                .textPrimary,
-                                                    ),
-                                              ),
-                                              if (todayVisits[i].status ==
-                                                  'completed') ...[
-                                                wSpace(4),
-                                                Icon(
-                                                  Icons.check_circle_rounded,
-                                                  size: 12.r,
+                                            InkWell(
+                                              onTap: () {
+                                                setState(() {
+                                                  todayScheduledVisit =
+                                                      todayVisits[i];
+                                                  final matchingCust =
+                                                      sortedCustomerOptions
+                                                          .where(
+                                                            (c) =>
+                                                                c.id ==
+                                                                todayVisits[i]
+                                                                    .customerId,
+                                                          )
+                                                          .firstOrNull;
+                                                  if (matchingCust != null) {
+                                                    customer = matchingCust;
+                                                  }
+                                                });
+                                                WidgetsBinding.instance
+                                                    .addPostFrameCallback((_) {
+                                                      _focusTarget();
+                                                      _loadTargetAddress();
+                                                    });
+                                              },
+                                              borderRadius:
+                                                  BorderRadius.circular(8.r),
+                                              child: Container(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 10.w,
+                                                  vertical: 6.h,
+                                                ),
+                                                decoration: BoxDecoration(
                                                   color:
                                                       todayScheduledVisit?.id ==
                                                           todayVisits[i].id
-                                                      ? AppColors.white
-                                                      : AppColors.success,
+                                                      ? AppColors.brandPrimary
+                                                      : AppColors
+                                                            .cardBackground,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        8.r,
+                                                      ),
+                                                  border: Border.all(
+                                                    color:
+                                                        todayScheduledVisit
+                                                                ?.id ==
+                                                            todayVisits[i].id
+                                                        ? AppColors.brandPrimary
+                                                        : AppColors.border,
+                                                  ),
                                                 ),
-                                              ] else if (todayVisits[i]
-                                                      .status ==
-                                                  'visited') ...[
-                                                wSpace(4),
-                                                Icon(
-                                                  Icons.pending_actions_rounded,
-                                                  size: 12.r,
-                                                  color:
-                                                      todayScheduledVisit?.id ==
-                                                          todayVisits[i].id
-                                                      ? AppColors.white
-                                                      : AppColors.warning,
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Text(
+                                                      todayVisits[i].visitTime !=
+                                                                  null &&
+                                                              todayVisits[i]
+                                                                  .visitTime!
+                                                                  .isNotEmpty
+                                                          ? '🕒 ${todayVisits[i].visitTime} '
+                                                          : '',
+                                                      style: AppTextStyles
+                                                          .font11Bold
+                                                          .copyWith(
+                                                            color:
+                                                                todayScheduledVisit
+                                                                        ?.id ==
+                                                                    todayVisits[i]
+                                                                        .id
+                                                                ? AppColors
+                                                                      .white
+                                                                : AppColors
+                                                                      .brandPrimary,
+                                                          ),
+                                                    ),
+                                                    Text(
+                                                      todayVisits[i]
+                                                              .customerName ??
+                                                          'عميل',
+                                                      style: AppTextStyles
+                                                          .font11Medium
+                                                          .copyWith(
+                                                            color:
+                                                                todayScheduledVisit
+                                                                        ?.id ==
+                                                                    todayVisits[i]
+                                                                        .id
+                                                                ? AppColors
+                                                                      .white
+                                                                : AppColors
+                                                                      .textPrimary,
+                                                          ),
+                                                    ),
+                                                    if (todayVisits[i].status ==
+                                                        'completed') ...[
+                                                      wSpace(4),
+                                                      Icon(
+                                                        Icons
+                                                            .check_circle_rounded,
+                                                        size: 12.r,
+                                                        color:
+                                                            todayScheduledVisit
+                                                                    ?.id ==
+                                                                todayVisits[i]
+                                                                    .id
+                                                            ? AppColors.white
+                                                            : AppColors.success,
+                                                      ),
+                                                    ] else if (todayVisits[i]
+                                                            .status ==
+                                                        'visited') ...[
+                                                      wSpace(4),
+                                                      Icon(
+                                                        Icons
+                                                            .pending_actions_rounded,
+                                                        size: 12.r,
+                                                        color:
+                                                            todayScheduledVisit
+                                                                    ?.id ==
+                                                                todayVisits[i]
+                                                                    .id
+                                                            ? AppColors.white
+                                                            : AppColors.warning,
+                                                      ),
+                                                    ],
+                                                  ],
                                                 ),
-                                              ],
-                                            ],
-                                          ),
-                                        ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ],
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                      ],
-                      hSpace(12),
-                      Text(
-                        'attendance.locationType'.tr(),
-                        style: AppTextStyles.font14SemiBold,
-                      ),
-                      hSpace(6),
-                      EmployeeAttendanceLocationTypeSelectorWidget(
-                        selectedType: type,
-                        onTypeChanged: _changeType,
-                        allowedTypes: allowedTypes,
-                        onDisabledTypeTap: _showDisabledTypeMessage,
-                      ),
-                      if (!widget.isCheckOut) ...[
-                        hSpace(8),
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(12.r),
-                          decoration: BoxDecoration(
-                            color: AppColors.pageBackground,
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: isWorkScheduleLoading
-                              ? Text('attendance.loadingWorkSchedule'.tr())
-                              : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (context
-                                            .read<EmployeeAttendanceCubit>()
-                                            .employeeProfile
-                                            ?.todayWorkMode ==
-                                        'remote')
-                                      Text(
-                                        'attendance.todayWorkFromHome'.tr(
-                                          context: context,
-                                        ),
-                                        style: AppTextStyles.font14SemiBold
-                                            .copyWith(color: AppColors.info),
-                                      ),
-                                    if (context
-                                            .read<EmployeeAttendanceCubit>()
-                                            .employeeProfile
-                                            ?.todayWorkMode ==
-                                        'onsite')
-                                      Text(
-                                        'attendance.todayWorkFromOffice'.tr(
-                                          context: context,
-                                        ),
-                                        style: AppTextStyles.font14SemiBold
-                                            .copyWith(
-                                              color: AppColors.brandPrimaryDark,
-                                            ),
-                                      ),
-                                    if (context
-                                                .read<EmployeeAttendanceCubit>()
-                                                .employeeProfile
-                                                ?.todayWorkMode ==
-                                            'remote' ||
-                                        context
-                                                .read<EmployeeAttendanceCubit>()
-                                                .employeeProfile
-                                                ?.todayWorkMode ==
-                                            'onsite')
-                                      hSpace(4),
-                                    Text(
-                                      'attendance.workScheduleSummary'.tr(
-                                        namedArgs: {
-                                          'system':
-                                              (context
-                                                          .read<
-                                                            EmployeeAttendanceCubit
-                                                          >()
-                                                          .employeeProfile
-                                                          ?.workSystem ??
-                                                      'onsite')
-                                                  .tr(),
-                                          'mode':
-                                              (context
-                                                          .read<
-                                                            EmployeeAttendanceCubit
-                                                          >()
-                                                          .employeeProfile
-                                                          ?.todayWorkMode ??
-                                                      'off')
-                                                  .tr(),
-                                          'day':
-                                              context
+                            hSpace(12),
+                            Text(
+                              'attendance.locationType'.tr(),
+                              style: AppTextStyles.font14SemiBold,
+                            ),
+                            hSpace(6),
+                            EmployeeAttendanceLocationTypeSelectorWidget(
+                              selectedType: type,
+                              onTypeChanged: _changeType,
+                              allowedTypes: allowedTypes,
+                              onDisabledTypeTap: _showDisabledTypeMessage,
+                            ),
+                            if (!widget.isCheckOut) ...[
+                              hSpace(8),
+                              Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.all(12.r),
+                                decoration: BoxDecoration(
+                                  color: AppColors.pageBackground,
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  border: Border.all(color: AppColors.border),
+                                ),
+                                child: isWorkScheduleLoading
+                                    ? Text(
+                                        'attendance.loadingWorkSchedule'.tr(),
+                                      )
+                                    : Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          if (context
                                                   .read<
                                                     EmployeeAttendanceCubit
                                                   >()
                                                   .employeeProfile
-                                                  ?.todayWorkDay ??
-                                              '--',
-                                          'start':
-                                              AppDateFormatter.formatTimeString(
-                                                context
-                                                        .read<
-                                                          EmployeeAttendanceCubit
-                                                        >()
-                                                        .employeeProfile
-                                                        ?.todayWorkStart ??
+                                                  ?.todayWorkMode ==
+                                              'remote')
+                                            Text(
+                                              'attendance.todayWorkFromHome'.tr(
+                                                context: context,
+                                              ),
+                                              style: AppTextStyles
+                                                  .font14SemiBold
+                                                  .copyWith(
+                                                    color: AppColors.info,
+                                                  ),
+                                            ),
+                                          if (context
+                                                  .read<
+                                                    EmployeeAttendanceCubit
+                                                  >()
+                                                  .employeeProfile
+                                                  ?.todayWorkMode ==
+                                              'onsite')
+                                            Text(
+                                              'attendance.todayWorkFromOffice'
+                                                  .tr(context: context),
+                                              style: AppTextStyles
+                                                  .font14SemiBold
+                                                  .copyWith(
+                                                    color: AppColors
+                                                        .brandPrimaryDark,
+                                                  ),
+                                            ),
+                                          if (context
+                                                      .read<
+                                                        EmployeeAttendanceCubit
+                                                      >()
+                                                      .employeeProfile
+                                                      ?.todayWorkMode ==
+                                                  'remote' ||
+                                              context
+                                                      .read<
+                                                        EmployeeAttendanceCubit
+                                                      >()
+                                                      .employeeProfile
+                                                      ?.todayWorkMode ==
+                                                  'onsite')
+                                            hSpace(4),
+                                          Text(
+                                            'attendance.workScheduleSummary'.tr(
+                                              namedArgs: {
+                                                'system':
+                                                    (context
+                                                                .read<
+                                                                  EmployeeAttendanceCubit
+                                                                >()
+                                                                .employeeProfile
+                                                                ?.workSystem ??
+                                                            'onsite')
+                                                        .tr(),
+                                                'mode':
+                                                    (context
+                                                                .read<
+                                                                  EmployeeAttendanceCubit
+                                                                >()
+                                                                .employeeProfile
+                                                                ?.todayWorkMode ??
+                                                            'off')
+                                                        .tr(),
+                                                'day':
                                                     context
                                                         .read<
                                                           EmployeeAttendanceCubit
                                                         >()
                                                         .employeeProfile
-                                                        ?.workPolicy
-                                                        ?.workingHoursStart,
-                                              ),
-                                          'end':
-                                              AppDateFormatter.formatTimeString(
-                                                context
-                                                        .read<
-                                                          EmployeeAttendanceCubit
-                                                        >()
-                                                        .employeeProfile
-                                                        ?.todayWorkEnd ??
-                                                    context
-                                                        .read<
-                                                          EmployeeAttendanceCubit
-                                                        >()
-                                                        .employeeProfile
-                                                        ?.workPolicy
-                                                        ?.workingHoursEnd,
-                                              ),
-                                        },
+                                                        ?.todayWorkDay ??
+                                                    '--',
+                                                'start': AppDateFormatter.formatTimeString(
+                                                  context
+                                                          .read<
+                                                            EmployeeAttendanceCubit
+                                                          >()
+                                                          .employeeProfile
+                                                          ?.todayWorkStart ??
+                                                      context
+                                                          .read<
+                                                            EmployeeAttendanceCubit
+                                                          >()
+                                                          .employeeProfile
+                                                          ?.workPolicy
+                                                          ?.workingHoursStart,
+                                                ),
+                                                'end': AppDateFormatter.formatTimeString(
+                                                  context
+                                                          .read<
+                                                            EmployeeAttendanceCubit
+                                                          >()
+                                                          .employeeProfile
+                                                          ?.todayWorkEnd ??
+                                                      context
+                                                          .read<
+                                                            EmployeeAttendanceCubit
+                                                          >()
+                                                          .employeeProfile
+                                                          ?.workPolicy
+                                                          ?.workingHoursEnd,
+                                                ),
+                                              },
+                                            ),
+                                            style: AppTextStyles.font12Regular,
+                                          ),
+                                        ],
                                       ),
-                                      style: AppTextStyles.font12Regular,
-                                    ),
-                                  ],
+                              ),
+                            ],
+                            hSpace(8),
+                            if (type != 'Remote')
+                              EmployeeAttendanceTargetDropdownWidget(
+                                type: type,
+                                branches: branchOptions,
+                                customers: sortedCustomerOptions,
+                                todayVisits: todayVisits,
+                                selectedBranch: branch,
+                                selectedCustomer: customer,
+                                onBranchChanged: (selected) {
+                                  setState(() => branch = selected);
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
+                                    _focusTarget();
+                                    _loadTargetAddress();
+                                  });
+                                },
+                                onCustomerChanged: (selected) {
+                                  setState(() {
+                                    customer = selected;
+                                    final matchingVisits = todayVisits
+                                        .where(
+                                          (v) => v.customerId == selected.id,
+                                        )
+                                        .toList();
+                                    final active =
+                                        matchingVisits
+                                            .where(
+                                              (v) =>
+                                                  v.status != 'visited' &&
+                                                  v.status != 'completed',
+                                            )
+                                            .firstOrNull ??
+                                        matchingVisits.firstOrNull;
+                                    todayScheduledVisit = active;
+                                  });
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
+                                    _focusTarget();
+                                    _loadTargetAddress();
+                                  });
+                                },
+                              ),
+                            if (type == 'Remote') ...[
+                              hSpace(18),
+                              Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.all(16.r),
+                                decoration: BoxDecoration(
+                                  color: AppColors.softBlueBackground,
+                                  borderRadius: BorderRadius.circular(14.r),
                                 ),
-                        ),
-                      ],
-                      hSpace(8),
-                      if (type != 'Remote')
-                        EmployeeAttendanceTargetDropdownWidget(
-                          type: type,
-                          branches: branchOptions,
-                          customers: sortedCustomerOptions,
-                          todayVisits: todayVisits,
-                          selectedBranch: branch,
-                          selectedCustomer: customer,
-                          onBranchChanged: (selected) {
-                            setState(() => branch = selected);
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              _focusTarget();
-                              _loadTargetAddress();
-                            });
-                          },
-                          onCustomerChanged: (selected) {
-                            setState(() {
-                              customer = selected;
-                              final matchingVisits = todayVisits
-                                  .where((v) => v.customerId == selected.id)
-                                  .toList();
-                              final active =
-                                  matchingVisits
+                                child: Text(
+                                  'attendance.remoteDescription'.tr(
+                                    context: context,
+                                  ),
+                                ),
+                              ),
+                            ] else if (isCompletedVisit) ...[
+                              hSpace(14),
+                              Builder(
+                                builder: (context) {
+                                  final matchingVisit =
+                                      todayScheduledVisit ??
+                                      todayVisits
+                                          .where(
+                                            (v) => v.customerId == customer!.id,
+                                          )
+                                          .first;
+                                  final nextPendingVisit = todayVisits
                                       .where(
                                         (v) =>
+                                            v.id != matchingVisit.id &&
                                             v.status != 'visited' &&
                                             v.status != 'completed',
                                       )
-                                      .firstOrNull ??
-                                  matchingVisits.firstOrNull;
-                              todayScheduledVisit = active;
-                            });
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              _focusTarget();
-                              _loadTargetAddress();
-                            });
-                          },
-                        ),
-                      if (type == 'Remote') ...[
-                        hSpace(18),
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(16.r),
-                          decoration: BoxDecoration(
-                            color: AppColors.softBlueBackground,
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                          child: Text(
-                            'attendance.remoteDescription'.tr(context: context),
-                          ),
-                        ),
-                        hSpace(12),
-                        CustomButton(
-                          text: widget.isCheckOut
-                              ? 'employee.home.checkOutAction'.tr()
-                              : 'employee.home.checkInAction'.tr(),
-                          isLoading: isLoading,
-                          enabled: true,
-                          onTap: _submit,
-                        ),
-                      ] else if (type == 'Customer' &&
-                          (todayScheduledVisit ??
-                                  (customer != null
-                                      ? todayVisits
-                                            .where(
-                                              (v) =>
-                                                  v.customerId == customer!.id,
-                                            )
-                                            .firstOrNull
-                                      : null)) !=
-                              null &&
-                          ((todayScheduledVisit ??
-                                          todayVisits
-                                              .where(
-                                                (v) =>
-                                                    v.customerId ==
-                                                    customer!.id,
-                                              )
-                                              .first)
-                                      .status ==
-                                  'visited' ||
-                              (todayScheduledVisit ??
-                                          todayVisits
-                                              .where(
-                                                (v) =>
-                                                    v.customerId ==
-                                                    customer!.id,
-                                              )
-                                              .first)
-                                      .status ==
-                                  'completed')) ...[
-                        hSpace(14),
-                        Builder(
-                          builder: (context) {
-                            final matchingVisit =
-                                todayScheduledVisit ??
-                                todayVisits
-                                    .where((v) => v.customerId == customer!.id)
-                                    .first;
-                            final nextPendingVisit = todayVisits
-                                .where(
-                                  (v) =>
-                                      v.id != matchingVisit.id &&
-                                      v.status != 'visited' &&
-                                      v.status != 'completed',
-                                )
-                                .firstOrNull;
+                                      .firstOrNull;
 
-                            return EmployeeAttendedVisitCardWidget(
-                              visit: matchingVisit,
-                              nextVisit: nextPendingVisit,
-                              onNextVisitTap: nextPendingVisit == null
-                                  ? null
-                                  : () {
-                                      setState(() {
-                                        todayScheduledVisit = nextPendingVisit;
-                                        final matchingCust =
-                                            sortedCustomerOptions
-                                                .where(
-                                                  (c) =>
-                                                      c.id ==
-                                                      nextPendingVisit
-                                                          .customerId,
-                                                )
-                                                .firstOrNull;
-                                        if (matchingCust != null) {
-                                          customer = matchingCust;
-                                        }
-                                      });
-                                      WidgetsBinding.instance
-                                          .addPostFrameCallback((_) {
-                                            _focusTarget();
-                                            _loadTargetAddress();
-                                          });
-                                    },
-                              onRecordOutcomeTap: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (ctx) => BlocProvider<AdminCustomerVisitsCubit>(
-                                    create: (_) =>
-                                        sl<AdminCustomerVisitsCubit>(),
-                                    child: AdminRecordVisitOutcomeDialogWidget(
-                                      visit: matchingVisit,
-                                      onSubmit:
-                                          (
-                                            outcome,
-                                            status,
-                                            notes,
-                                            docName,
-                                            docUrl,
-                                          ) async {
-                                            final visitId = matchingVisit.id;
-                                            if (visitId == null ||
-                                                visitId.isEmpty) {
-                                              return;
-                                            }
-                                            final res =
-                                                await sl<
-                                                      AdminCustomerVisitsRepo
-                                                    >()
-                                                    .updateVisitOutcome(
-                                                      visitId: visitId,
-                                                      outcome: outcome,
-                                                      status: status,
-                                                      notes: notes,
-                                                      documentName: docName,
-                                                      documentUrl: docUrl,
-                                                    );
-                                            if (!mounted) return;
-                                            res.when(
-                                              success: (_) {
-                                                setState(() {
-                                                  final updated = matchingVisit
-                                                      .copyWith(
+                                  return EmployeeAttendedVisitCardWidget(
+                                    visit: matchingVisit,
+                                    nextVisit: nextPendingVisit,
+                                    onNextVisitTap: nextPendingVisit == null
+                                        ? null
+                                        : () {
+                                            setState(() {
+                                              todayScheduledVisit =
+                                                  nextPendingVisit;
+                                              final matchingCust =
+                                                  sortedCustomerOptions
+                                                      .where(
+                                                        (c) =>
+                                                            c.id ==
+                                                            nextPendingVisit
+                                                                .customerId,
+                                                      )
+                                                      .firstOrNull;
+                                              if (matchingCust != null) {
+                                                customer = matchingCust;
+                                              }
+                                            });
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                                  _focusTarget();
+                                                  _loadTargetAddress();
+                                                });
+                                          },
+                                    onRecordOutcomeTap: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (ctx) => BlocProvider<AdminCustomerVisitsCubit>(
+                                          create: (_) =>
+                                              sl<AdminCustomerVisitsCubit>(),
+                                          child: AdminRecordVisitOutcomeDialogWidget(
+                                            visit: matchingVisit,
+                                            onSubmit: (outcome, status, notes, docName, docUrl) async {
+                                              final visitId = matchingVisit.id;
+                                              if (visitId == null ||
+                                                  visitId.isEmpty) {
+                                                return;
+                                              }
+                                              final res =
+                                                  await sl<
+                                                        AdminCustomerVisitsRepo
+                                                      >()
+                                                      .updateVisitOutcome(
+                                                        visitId: visitId,
                                                         outcome: outcome,
                                                         status: status,
                                                         notes: notes,
-                                                        outcomeDocumentName:
-                                                            docName,
-                                                        outcomeDocumentUrl:
-                                                            docUrl,
-                                                        documentName:
-                                                            matchingVisit
-                                                                .documentName ??
-                                                            docName,
-                                                        documentUrl:
-                                                            matchingVisit
-                                                                .documentUrl ??
-                                                            docUrl,
+                                                        documentName: docName,
+                                                        documentUrl: docUrl,
                                                       );
-                                                  todayVisits = todayVisits
-                                                      .map(
-                                                        (v) =>
-                                                            v.id == updated.id
-                                                            ? updated
-                                                            : v,
-                                                      )
-                                                      .toList();
-                                                  todayScheduledVisit = updated;
-                                                });
-                                                if (context.mounted) {
-                                                  CustomSnackBar.showSuccess(
-                                                    context,
-                                                    message:
-                                                        'admin.visits.outcomeSuccess'
-                                                            .tr(
-                                                              context: context,
-                                                            ),
-                                                  );
-                                                }
-                                              },
-                                              failure: (failure) {
-                                                if (context.mounted) {
-                                                  CustomSnackBar.showError(
-                                                    context,
-                                                    message: failure.messageKey
-                                                        .tr(context: context),
-                                                  );
-                                                }
-                                              },
-                                            );
-                                          },
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                      ] else if (points.isEmpty) ...[
-                        if (userLocation != null) ...[
-                          hSpace(12),
-                          EmployeeAttendanceLocationMapWidget(
-                            isExpanded: isMapExpanded,
-                            mapCenter: userLocation!,
-                            userLocation: userLocation,
-                            targetPoints: const [],
-                            targetCenter: null,
-                            targetType: type,
-                            targetName: branch?.name ?? customer?.name,
-                            onMapCreated: (controller) =>
-                                mapController = controller,
-                            onToggleExpanded: () =>
-                                setState(() => isMapExpanded = !isMapExpanded),
-                          ),
-                          hSpace(10),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12.w,
-                              vertical: 10.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7),
-                              borderRadius: BorderRadius.circular(10.r),
-                              border: Border.all(
-                                color: const Color(0xFFF59E0B),
+                                              if (!mounted) return;
+                                              res.when(
+                                                success: (_) {
+                                                  setState(() {
+                                                    final updated =
+                                                        matchingVisit.copyWith(
+                                                          outcome: outcome,
+                                                          status: status,
+                                                          notes: notes,
+                                                          outcomeDocumentName:
+                                                              docName,
+                                                          outcomeDocumentUrl:
+                                                              docUrl,
+                                                          documentName:
+                                                              matchingVisit
+                                                                  .documentName ??
+                                                              docName,
+                                                          documentUrl:
+                                                              matchingVisit
+                                                                  .documentUrl ??
+                                                              docUrl,
+                                                        );
+                                                    todayVisits = todayVisits
+                                                        .map(
+                                                          (v) =>
+                                                              v.id == updated.id
+                                                              ? updated
+                                                              : v,
+                                                        )
+                                                        .toList();
+                                                    todayScheduledVisit =
+                                                        updated;
+                                                  });
+                                                  if (context.mounted) {
+                                                    CustomSnackBar.showSuccess(
+                                                      context,
+                                                      message:
+                                                          'admin.visits.outcomeSuccess'
+                                                              .tr(
+                                                                context:
+                                                                    context,
+                                                              ),
+                                                    );
+                                                  }
+                                                },
+                                                failure: (failure) {
+                                                  if (context.mounted) {
+                                                    CustomSnackBar.showError(
+                                                      context,
+                                                      message: failure
+                                                          .messageKey
+                                                          .tr(context: context),
+                                                    );
+                                                  }
+                                                },
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.info_outline,
-                                  color: const Color(0xFFB45309),
-                                  size: 18.sp,
+                            ] else if (points.isEmpty) ...[
+                              if (userLocation != null) ...[
+                                hSpace(12),
+                                EmployeeAttendanceLocationMapWidget(
+                                  isExpanded: isMapExpanded,
+                                  mapCenter: userLocation!,
+                                  userLocation: userLocation,
+                                  targetPoints: const [],
+                                  targetCenter: null,
+                                  targetType: type,
+                                  targetName: branch?.name ?? customer?.name,
+                                  onMapCreated: (controller) =>
+                                      mapController = controller,
+                                  onToggleExpanded: () => setState(
+                                    () => isMapExpanded = !isMapExpanded,
+                                  ),
                                 ),
-                                SizedBox(width: 8.w),
-                                Expanded(
-                                  child: Text(
-                                    'attendance.offlineGpsCheckInHint'.tr(),
-                                    style: TextStyle(
-                                      color: const Color(0xFF92400E),
-                                      fontSize: 11.5.sp,
-                                      fontWeight: FontWeight.w600,
+                                hSpace(10),
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                    vertical: 10.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFEF3C7),
+                                    borderRadius: BorderRadius.circular(10.r),
+                                    border: Border.all(
+                                      color: const Color(0xFFF59E0B),
                                     ),
                                   ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.info_outline,
+                                        color: const Color(0xFFB45309),
+                                        size: 18.sp,
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      Expanded(
+                                        child: Text(
+                                          'attendance.offlineGpsCheckInHint'
+                                              .tr(),
+                                          style: TextStyle(
+                                            color: const Color(0xFF92400E),
+                                            fontSize: 11.5.sp,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ] else ...[
+                                hSpace(20),
+                                Center(
+                                  child: isLoading
+                                      ? const CircularProgressIndicator()
+                                      : Text(
+                                          'attendance.noLocationData'.tr(),
+                                          style: AppTextStyles.font14SemiBold,
+                                          textAlign: TextAlign.center,
+                                        ),
                                 ),
                               ],
+                            ] else ...[
+                              hSpace(12),
+                              EmployeeAttendanceLocationMapWidget(
+                                isExpanded: isMapExpanded,
+                                mapCenter: mapCenter,
+                                userLocation: userLocation,
+                                targetPoints: points,
+                                targetCenter: targetCenter,
+                                targetType: type,
+                                targetName: branch?.name ?? customer?.name,
+                                onMapCreated: (controller) =>
+                                    mapController = controller,
+                                onToggleExpanded: () => setState(
+                                  () => isMapExpanded = !isMapExpanded,
+                                ),
+                              ),
+                              hSpace(10),
+                              AttendanceTargetDetailsWidget(
+                                name: branch?.name ?? customer?.name ?? type,
+                                address:
+                                    targetAddress ??
+                                    branch?.location ??
+                                    customer?.location,
+                                isAddressLoading: isAddressLoading,
+                                onCopyAddress: _copyTargetAddress,
+                              ),
+                              hSpace(10),
+                              EmployeeAttendanceLocationStatusWidget(
+                                userLocation: userLocation,
+                                isInside: isInside,
+                              ),
+                            ],
+                            hSpace(12),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (!isCompletedVisit)
+                      Container(
+                        padding: EdgeInsets.only(top: 10.h),
+                        decoration: BoxDecoration(
+                          color: AppColors.pageBackground,
+                          border: Border(
+                            top: BorderSide(
+                              color: AppColors.border.withValues(alpha: 0.6),
                             ),
                           ),
-                          hSpace(10),
-                          CustomButton(
-                            text: widget.isCheckOut
-                                ? 'employee.home.checkOutAction'.tr()
-                                : 'employee.home.checkInAction'.tr(),
-                            isLoading: isLoading,
-                            enabled: userLocation != null,
-                            onTap: _submit,
-                          ),
-                        ] else ...[
-                          hSpace(20),
-                          Center(
-                            child: isLoading
-                                ? const CircularProgressIndicator()
-                                : Text(
-                                    'attendance.noLocationData'.tr(),
-                                    style: AppTextStyles.font14SemiBold,
-                                    textAlign: TextAlign.center,
-                                  ),
-                          ),
-                        ],
-                      ] else ...[
-                        hSpace(12),
-                        EmployeeAttendanceLocationMapWidget(
-                          isExpanded: isMapExpanded,
-                          mapCenter: mapCenter,
-                          userLocation: userLocation,
-                          targetPoints: points,
-                          targetCenter: targetCenter,
-                          targetType: type,
-                          targetName: branch?.name ?? customer?.name,
-                          onMapCreated: (controller) =>
-                              mapController = controller,
-                          onToggleExpanded: () =>
-                              setState(() => isMapExpanded = !isMapExpanded),
                         ),
-                        hSpace(10),
-                        AttendanceTargetDetailsWidget(
-                          name: branch?.name ?? customer?.name ?? type,
-                          address:
-                              targetAddress ??
-                              branch?.location ??
-                              customer?.location,
-                          isAddressLoading: isAddressLoading,
-                          onCopyAddress: _copyTargetAddress,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (type != 'Remote' && points.isNotEmpty) ...[
+                              Text(
+                                'attendance.securityNote'.tr(),
+                                style: AppTextStyles.font12Regular.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              hSpace(8),
+                            ],
+                            CustomButton(
+                              text: widget.isCheckOut
+                                  ? 'employee.home.checkOutAction'.tr()
+                                  : 'employee.home.checkInAction'.tr(),
+                              isLoading: isLoading,
+                              enabled: isActionEnabled,
+                              onTap: _submit,
+                            ),
+                          ],
                         ),
-                        hSpace(10),
-                        EmployeeAttendanceLocationStatusWidget(
-                          userLocation: userLocation,
-                          isInside: isInside,
-                        ),
-                        hSpace(8),
-                        Text(
-                          'attendance.securityNote'.tr(),
-                          style: AppTextStyles.font12Regular.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        hSpace(10),
-                        CustomButton(
-                          text: widget.isCheckOut
-                              ? 'employee.home.checkOutAction'.tr()
-                              : 'employee.home.checkInAction'.tr(),
-                          isLoading: isLoading,
-                          enabled:
-                              userLocation != null &&
-                              (isInside ||
-                                  (sl.isRegistered<ConnectivityCubit>() &&
-                                      !sl<ConnectivityCubit>().state.isOnline)),
-                          onTap: _submit,
-                        ),
-                      ],
-                    ],
-                  );
-                },
-              ),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ),

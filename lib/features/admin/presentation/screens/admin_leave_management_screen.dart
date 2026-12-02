@@ -11,6 +11,7 @@ import 'package:check_point_v2/features/admin/presentation/cubit/leave_requests/
 import 'package:check_point_v2/features/admin/presentation/widgets/admin_leave_requests_skeleton_widget.dart';
 import 'package:check_point_v2/features/admin/presentation/widgets/admin_leave_requests_tab_widget.dart';
 import 'package:check_point_v2/features/admin/presentation/widgets/admin_leave_types_tab_widget.dart';
+import 'package:check_point_v2/features/admin/presentation/widgets/admin_manual_permit_sheet_widget.dart';
 import 'package:check_point_v2/features/admin/presentation/widgets/admin_new_leave_type_sheet_widget.dart';
 import 'package:check_point_v2/features/admin/presentation/widgets/admin_official_holidays_bloc_builder_widget.dart';
 import 'package:check_point_v2/features/leaves/presentation/cubit/leaves_cubit.dart';
@@ -62,7 +63,7 @@ class _AdminLeaveManagementScreenState extends State<AdminLeaveManagementScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.textPrimary,
@@ -71,6 +72,28 @@ class _AdminLeaveManagementScreenState extends State<AdminLeaveManagementScreen>
           'admin.leaveManagement.title'.tr(context: context),
           style: AppTextStyles.font18Bold,
         ),
+        actions: [
+          TextButton.icon(
+            onPressed: () async {
+              final cubit = context.read<AdminLeaveRequestsCubit>();
+              final added = await AdminManualPermitSheetWidget.show(context);
+              if (added == true && context.mounted) {
+                await cubit.loadAll();
+              }
+            },
+            icon: Icon(
+              Icons.post_add_rounded,
+              color: AppColors.brandPrimary,
+              size: 20.r,
+            ),
+            label: Text(
+              'admin.permits.manualAddShort'.tr(context: context),
+              style: AppTextStyles.font12Bold.copyWith(
+                color: AppColors.brandPrimary,
+              ),
+            ),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(46.h),
           child: Container(

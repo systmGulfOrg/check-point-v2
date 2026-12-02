@@ -24,6 +24,7 @@ class AdminLocationsScreen extends StatefulWidget {
 class _AdminLocationsScreenState extends State<AdminLocationsScreen> {
   int selectedIndex = 0;
   String? _currentUserRole;
+  final Set<int> _loadedTabIndexes = <int>{0};
 
   @override
   void initState() {
@@ -63,8 +64,10 @@ class _AdminLocationsScreenState extends State<AdminLocationsScreen> {
     final safeIndex = selectedIndex.clamp(0, labels.length - 1);
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
+        automaticallyImplyLeading:
+            ModalRoute.of(context)?.settings.name == AppRoutes.adminLocations,
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
@@ -110,21 +113,17 @@ class _AdminLocationsScreenState extends State<AdminLocationsScreen> {
                   labels: labels,
                   onSelected: (index) {
                     setState(() => selectedIndex = index);
-                    if (isAdmin) {
-                      if (index == 1) {
-                        context.read<AdminCustomersCubit>().load(
-                          type: 'Customer',
-                        );
-                      } else if (index == 2) {
-                        context
-                            .read<AdminCustomerVisitsCubit>()
-                            .loadAllVisits();
-                      }
-                    } else {
-                      if (index == 0) {
-                        context.read<AdminCustomersCubit>().load(
-                          type: 'Customer',
-                        );
+                    if (_loadedTabIndexes.add(index)) {
+                      if (isAdmin) {
+                        if (index == 1) {
+                          context.read<AdminCustomersCubit>().load(
+                            type: 'Customer',
+                          );
+                        } else if (index == 2) {
+                          context
+                              .read<AdminCustomerVisitsCubit>()
+                              .loadAllVisits();
+                        }
                       } else if (index == 1) {
                         context
                             .read<AdminCustomerVisitsCubit>()
@@ -134,50 +133,86 @@ class _AdminLocationsScreenState extends State<AdminLocationsScreen> {
                   },
                 ),
                 hSpace(14),
-                if (isAdmin) ...[
-                  if (safeIndex < 2) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'admin.locations.title'.tr(context: context),
-                          style: AppTextStyles.font12Regular,
-                        ),
-                        AdminLocationsAddButtonWidget(
-                          category: safeIndex == 0
-                              ? AdminLocationCategory.branches
-                              : AdminLocationCategory.customers,
-                        ),
-                      ],
-                    ),
-                    hSpace(10),
-                  ],
-                  if (safeIndex == 0)
-                    const AdminBranchesBlocBuilderWidget()
-                  else if (safeIndex == 1)
-                    const AdminCustomersBlocBuilderWidget(type: 'customer')
-                  else
-                    const AdminMyVisitsBlocBuilderWidget(),
-                ] else ...[
-                  if (safeIndex == 0) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'admin.locations.title'.tr(context: context),
-                          style: AppTextStyles.font12Regular,
-                        ),
-                        const AdminLocationsAddButtonWidget(
-                          category: AdminLocationCategory.customers,
-                        ),
-                      ],
-                    ),
-                    hSpace(10),
-                    const AdminCustomersBlocBuilderWidget(type: 'customer'),
-                  ] else ...[
-                    const AdminMyVisitsBlocBuilderWidget(),
-                  ],
-                ],
+                LazyIndexedStack(
+                  key: ValueKey<bool>(isAdmin),
+                  index: safeIndex,
+                  itemCount: isAdmin ? 3 : 2,
+                  collapseOffstageHeight: true,
+                  itemBuilder: (_, index) {
+                    if (isAdmin) {
+                      if (index == 0) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'admin.locations.title'.tr(context: context),
+                                  style: AppTextStyles.font12Regular,
+                                ),
+                                const AdminLocationsAddButtonWidget(
+                                  category: AdminLocationCategory.branches,
+                                ),
+                              ],
+                            ),
+                            hSpace(10),
+                            const AdminBranchesBlocBuilderWidget(),
+                          ],
+                        );
+                      }
+                      if (index == 1) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'admin.locations.title'.tr(context: context),
+                                  style: AppTextStyles.font12Regular,
+                                ),
+                                const AdminLocationsAddButtonWidget(
+                                  category: AdminLocationCategory.customers,
+                                ),
+                              ],
+                            ),
+                            hSpace(10),
+                            const AdminCustomersBlocBuilderWidget(
+                              type: 'customer',
+                            ),
+                          ],
+                        );
+                      }
+                      return const AdminMyVisitsBlocBuilderWidget();
+                    }
+
+                    if (index == 0) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'admin.locations.title'.tr(context: context),
+                                style: AppTextStyles.font12Regular,
+                              ),
+                              const AdminLocationsAddButtonWidget(
+                                category: AdminLocationCategory.customers,
+                              ),
+                            ],
+                          ),
+                          hSpace(10),
+                          const AdminCustomersBlocBuilderWidget(
+                            type: 'customer',
+                          ),
+                        ],
+                      );
+                    }
+                    return const AdminMyVisitsBlocBuilderWidget();
+                  },
+                ),
               ],
             ),
           ),

@@ -20,11 +20,16 @@ class AuthTokenInterceptor extends Interceptor {
   final FlutterSecureStorage secureStorage;
   static String? _inMemoryToken;
   static String? _inMemoryTenantSlug;
+  static bool _isHandlingUnauthorized = false;
 
   static void Function(String errorCode)? onTenantBlocked;
+  static void Function()? onUnauthorized;
 
   static void updateToken(String? token) {
     _inMemoryToken = token;
+    if (token != null && token.isNotEmpty) {
+      _isHandlingUnauthorized = false;
+    }
   }
 
   static void updateTenantSlug(String? slug) {
@@ -80,6 +85,16 @@ class AuthTokenInterceptor extends Interceptor {
     'unauthorized',
   };
 
+  static bool _isAuthEntryEndpoint(String path) {
+    final lower = path.toLowerCase();
+    return lower.contains('/auth/login') ||
+        lower.contains('/auth/device-transfer') ||
+        lower.contains('/auth/devicetransfer') ||
+        lower.contains('/accountrequest') ||
+        lower.contains('/account-requests') ||
+        lower.contains('/public/');
+  }
+
   static bool _isTokenError(DioException err) {
     final status = err.response?.statusCode;
     // 401 is always a token/auth issue.
@@ -105,10 +120,19 @@ class AuthTokenInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final status = err.response?.statusCode;
+    final authHeader = err.requestOptions.headers['Authorization'];
+    final hadToken = authHeader is String && authHeader.isNotEmpty;
 
     if (_isTokenError(err)) {
       _inMemoryToken = null;
       await secureStorage.delete(key: AppConfig.authTokenKey);
+
+      if (hadToken &&
+          !_isAuthEntryEndpoint(err.requestOptions.path) &&
+          !_isHandlingUnauthorized) {
+        _isHandlingUnauthorized = true;
+        onUnauthorized?.call();
+      }
     }
 
     if (status == 403) {

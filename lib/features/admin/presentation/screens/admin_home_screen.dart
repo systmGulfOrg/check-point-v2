@@ -105,7 +105,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     final totalStaff = employees.length;
 
     final presentToday = attendanceState.maybeWhen(
-      success: (records) => records.length,
+      success: (_, _, _) =>
+          context.read<AdminAttendanceCubit>().todayPresentCount,
       orElse: () => 0,
     );
 

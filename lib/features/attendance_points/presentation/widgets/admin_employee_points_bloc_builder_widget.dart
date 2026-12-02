@@ -9,6 +9,7 @@ import '../cubit/points_cubit.dart';
 import 'points_balances_grid_widget.dart';
 import 'points_history_item_card_widget.dart';
 import 'points_level_progress_card_widget.dart';
+import 'admin_cancel_point_reason_dialog_widget.dart';
 import 'admin_employee_points_skeleton_widget.dart';
 
 class AdminEmployeePointsBlocBuilderWidget extends StatelessWidget {
@@ -52,7 +53,36 @@ class AdminEmployeePointsBlocBuilderWidget extends StatelessWidget {
               ...history.map(
                 (item) => Padding(
                   padding: EdgeInsets.only(bottom: 8.h),
-                  child: PointsHistoryItemCardWidget(item: item),
+                  child: PointsHistoryItemCardWidget(
+                    item: item,
+                    onCancelTap: () async {
+                      final cubit = context.read<PointsCubit>();
+                      final reason =
+                          await AdminCancelPointReasonDialogWidget.show(
+                            context,
+                          );
+                      if (reason == null || !context.mounted) return;
+                      final err = await cubit.cancelPoint(
+                        pointId: item.id,
+                        reason: reason,
+                        employeeId: employeeId,
+                      );
+                      if (!context.mounted) return;
+                      if (err == null) {
+                        CustomSnackBar.showSuccess(
+                          context,
+                          message: 'points.admin.cancelDone'.tr(
+                            context: context,
+                          ),
+                        );
+                      } else {
+                        CustomSnackBar.showError(
+                          context,
+                          message: err.tr(context: context),
+                        );
+                      }
+                    },
+                  ),
                 ),
               ),
           ],

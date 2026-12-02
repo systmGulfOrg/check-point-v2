@@ -7,15 +7,58 @@ class NotificationsCubit extends SafeCubit<NotificationsState> {
     : super(const NotificationsState.initial());
 
   final NotificationsRepo notificationsRepo;
+  int _pageIndex = 0;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
+
+  bool get hasMore => _hasMore;
+  bool get isLoadingMore => _isLoadingMore;
 
   Future<void> load() async {
+    _pageIndex = 0;
+    _hasMore = true;
+    _isLoadingMore = false;
     emit(const NotificationsState.loading());
-    final result = await notificationsRepo.getNotifications();
+    final result = await notificationsRepo.getNotifications(
+      index: 0,
+      itemCount: 50,
+    );
     result.when(
-      success: (page) =>
-          safeEmit(NotificationsState.success(page.items, page.unreadCount)),
+      success: (page) {
+        if (page.items.isEmpty || page.items.length < 50) {
+          _hasMore = false;
+        }
+        safeEmit(NotificationsState.success(page.items, page.unreadCount));
+      },
       failure: (failure) =>
           safeEmit(NotificationsState.error(failure.messageKey)),
+    );
+  }
+
+  Future<void> loadMore() async {
+    if (!_hasMore || _isLoadingMore) return;
+    final current = state;
+    if (current is! NotificationsSuccess) return;
+
+    _isLoadingMore = true;
+    final nextIndex = _pageIndex + 1;
+    final result = await notificationsRepo.getNotifications(
+      index: nextIndex,
+      itemCount: 50,
+    );
+    result.when(
+      success: (page) {
+        _isLoadingMore = false;
+        if (page.items.isEmpty || page.items.length < 50) {
+          _hasMore = false;
+        }
+        _pageIndex = nextIndex;
+        final merged = [...current.notifications, ...page.items];
+        safeEmit(NotificationsState.success(merged, page.unreadCount));
+      },
+      failure: (_) {
+        _isLoadingMore = false;
+      },
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:check_point_v2/core/auth/auth_session_storage.dart';
 import 'package:check_point_v2/core/di/service_locator.dart';
 import 'package:check_point_v2/core/routing/push_route_resolver.dart';
 import 'package:check_point_v2/core/routes/app_router.dart';
@@ -27,11 +28,21 @@ class _PushTapListenerWidgetState extends State<PushTapListenerWidget> {
     super.dispose();
   }
 
-  void _onTapped() {
+  Future<void> _onTapped() async {
     final data = sl<PushNotificationService>().tappedMessageData.value;
     if (data == null) return;
 
-    final route = PushRouteResolver.resolve(data['type'] as String?, data);
+    var isAdmin = false;
+    if (sl.isRegistered<AuthSessionStorage>()) {
+      isAdmin = await sl<AuthSessionStorage>().isCurrentRoleAdmin();
+    }
+
+    final route = PushRouteResolver.resolve(
+      data['type'] as String?,
+      data,
+      null,
+      isAdmin,
+    );
     sl<PushNotificationService>().tappedMessageData.value = null;
     if (route == null) return;
 

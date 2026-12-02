@@ -65,7 +65,7 @@ class _AdminTasksScreenState extends State<AdminTasksScreen> {
       AppPermissions.taskManage,
     );
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.textPrimary,

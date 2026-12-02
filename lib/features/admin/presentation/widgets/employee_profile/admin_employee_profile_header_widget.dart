@@ -55,14 +55,15 @@ class AdminEmployeeProfileHeaderWidget extends StatelessWidget {
                     radius: 36.r,
                     enablePreview: true,
                   ),
-                  Positioned(
+                  PositionedDirectional(
                     bottom: 0,
-                    right: 0,
+                    end: 0,
                     child: Container(
                       padding: EdgeInsets.all(4.r),
                       decoration: BoxDecoration(
                         color: AppColors.cardBackground,
                         shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.border),
                         boxShadow: const [
                           BoxShadow(color: AppColors.shadow, blurRadius: 4),
                         ],

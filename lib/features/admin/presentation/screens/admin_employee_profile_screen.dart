@@ -88,7 +88,7 @@ class _AdminEmployeeProfileScreenState
     final currentEmp = _resolveCurrentEmployee();
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           (_isEditing ? 'employee.profile.edit' : 'employee.profile.title').tr(

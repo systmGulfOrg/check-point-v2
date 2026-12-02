@@ -18,62 +18,56 @@ class AdminMainScreen extends StatefulWidget {
 
 class _AdminMainScreenState extends State<AdminMainScreen> {
   int _selectedIndex = 0;
-  late final List<Widget Function()> _screenBuilders = [
-    () => const AdminHomeScreen(),
-    () => const AdminRequestsScreen(),
-    () => const AdminEmployeesScreen(),
-    () => const AdminManageScreen(),
-    () => const AdminSettingsScreen(),
+  static const List<Widget> _tabs = [
+    AdminHomeScreen(),
+    AdminRequestsScreen(),
+    AdminEmployeesScreen(),
+    AdminManageScreen(),
+    AdminSettingsScreen(),
   ];
-  final Map<int, Widget> _loadedScreens = {};
-
-  @override
-  void initState() {
-    super.initState();
-    _loadedScreens[0] = _screenBuilders[0]();
-  }
 
   @override
   Widget build(BuildContext context) {
-    final screens = List<Widget>.generate(
-      _screenBuilders.length,
-      (index) => _loadedScreens[index] ?? const SizedBox.shrink(),
-    );
-
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final content = IndexedStack(
-            index: _selectedIndex,
-            children: screens,
-          );
-          if (constraints.maxWidth >= 800) {
-            return Row(
-              children: [
-                AdminDesktopSidebarWidget(
-                  selectedIndex: _selectedIndex,
-                  onTabSelected: (index) {
-                    _loadedScreens[index] ??= _screenBuilders[index]();
-                    setState(() => _selectedIndex = index);
-                  },
-                ),
-                Expanded(child: content),
-              ],
+    return PopScope(
+      canPop: _selectedIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_selectedIndex != 0) {
+          setState(() => _selectedIndex = 0);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final content = LazyIndexedStack(
+              index: _selectedIndex,
+              itemCount: _tabs.length,
+              itemBuilder: (_, index) => _tabs[index],
             );
-          }
-          return content;
-        },
+            if (constraints.maxWidth >= 800) {
+              return Row(
+                children: [
+                  AdminDesktopSidebarWidget(
+                    selectedIndex: _selectedIndex,
+                    onTabSelected: (index) =>
+                        setState(() => _selectedIndex = index),
+                  ),
+                  Expanded(child: content),
+                ],
+              );
+            }
+            return content;
+          },
+        ),
+        bottomNavigationBar: MediaQuery.sizeOf(context).width < 800
+            ? AdminNavBarWidget(
+                selectedIndex: _selectedIndex,
+                onTabSelected: (index) =>
+                    setState(() => _selectedIndex = index),
+              )
+            : null,
       ),
-      bottomNavigationBar: MediaQuery.sizeOf(context).width < 800
-          ? AdminNavBarWidget(
-              selectedIndex: _selectedIndex,
-              onTabSelected: (index) {
-                _loadedScreens[index] ??= _screenBuilders[index]();
-                setState(() => _selectedIndex = index);
-              },
-            )
-          : null,
     );
   }
 }

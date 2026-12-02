@@ -22,7 +22,7 @@ class AdminShiftDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final shiftId = int.tryParse(shiftKey);
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.textPrimary,

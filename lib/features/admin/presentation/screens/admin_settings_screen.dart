@@ -143,6 +143,15 @@ class AdminSettingsScreen extends StatelessWidget {
                   onTap: () => AdminPermitRulesSheetWidget.show(context),
                 ),
                 AdminSettingsTileWidget(
+                  icon: Icons.stars_rounded,
+                  titleKey: 'points.admin.settingsTitle',
+                  valueKey: 'admin.settings.manage',
+                  onTap: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.adminPointsSettings,
+                  ),
+                ),
+                AdminSettingsTileWidget(
                   icon: Icons.support_agent_rounded,
                   titleKey: 'employee.settings.support',
                   valueKey: '',
