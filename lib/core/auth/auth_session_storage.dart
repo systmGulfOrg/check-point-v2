@@ -178,6 +178,30 @@ class AuthSessionStorage {
   Future<void> saveUserRole(String role) =>
       secureStorage.write(key: userRoleKey, value: role);
 
+  Future<bool> isCurrentRoleAdmin() async {
+    final activeRole = (await readUserRole())?.trim().toLowerCase();
+    if (activeRole == 'admin' || activeRole == 'hr') {
+      return true;
+    }
+    if (activeRole == 'supervisor' || activeRole == 'employee') {
+      return false;
+    }
+    final roles = await readUserRoles();
+    return roles.any(
+      (r) => r.toLowerCase() == 'admin' || r.toLowerCase() == 'hr',
+    );
+  }
+
+  Future<bool> isCurrentRoleSupervisor() async {
+    final activeRole = (await readUserRole())?.trim().toLowerCase();
+    if (activeRole == 'supervisor') return true;
+    if (activeRole == 'admin' || activeRole == 'hr' || activeRole == 'employee') {
+      return false;
+    }
+    final roles = await readUserRoles();
+    return roles.any((r) => r.toLowerCase() == 'supervisor');
+  }
+
   Future<List<String>> readUserRoles() async {
     final direct = await secureStorage.read(key: userRolesKey);
     if (direct != null && direct.isNotEmpty) {
