@@ -279,7 +279,7 @@ abstract class AdminApiService {
 
   @GET(ApiConstants.attendance)
   Future<AttendanceResponseModel> getAdminAttendance({
-    @Query('itemCount') int itemCount = 1000,
+    @Query('itemCount') int itemCount = 20,
     @Query('index') int index = 0,
   });
 

@@ -23,9 +23,9 @@ class SupervisorMainScreen extends StatefulWidget {
 class _SupervisorMainScreenState extends State<SupervisorMainScreen> {
   int _selectedIndex = 0;
   int _selectedNavIndex = 0;
-  late final List<Widget Function()> _screenBuilders = [
-    () => const SupervisorHomeScreen(),
-    () => MultiBlocProvider(
+  late final List<WidgetBuilder> _screenBuilders = [
+    (_) => const SupervisorHomeScreen(),
+    (_) => MultiBlocProvider(
       providers: [
         BlocProvider<AdminCustomersCubit>(
           create: (_) => sl<AdminCustomersCubit>()..load(type: 'Customer'),
@@ -39,11 +39,10 @@ class _SupervisorMainScreenState extends State<SupervisorMainScreen> {
       ],
       child: const AdminLocationsScreen(),
     ),
-    () => const EmployeeClockScreen(),
-    () => const SupervisorTeamScreen(),
-    () => const SupervisorProfileScreen(),
+    (_) => const EmployeeClockScreen(),
+    (_) => const SupervisorTeamScreen(),
+    (_) => const SupervisorProfileScreen(),
   ];
-  final Map<int, Widget> _loadedScreens = {};
 
   static const _items = <NavBarItemData>[
     NavBarItemData(icon: Icons.home_outlined, labelKey: 'supervisor.nav.home'),
@@ -63,75 +62,85 @@ class _SupervisorMainScreenState extends State<SupervisorMainScreen> {
   ];
 
   @override
-  void initState() {
-    super.initState();
-    _loadedScreens[0] = _screenBuilders[0]();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final screens = List<Widget>.generate(
-      _screenBuilders.length,
-      (index) => _loadedScreens[index] ?? const SizedBox.shrink(),
-    );
-
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: IndexedStack(index: _selectedIndex, children: screens),
-      bottomNavigationBar: CustomBottomNavBarWidget(
-        items: _items,
-        selectedIndex: _selectedNavIndex,
-        onTabSelected: (index) {
-          if (index == 4) {
-            final authProfileCubit = context.read<AuthProfileCubit>();
-            showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-              ),
-              backgroundColor: AppColors.cardBackground,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              ),
-              builder: (_) => BlocProvider.value(
-                value: authProfileCubit,
-                child: SupervisorMoreOptionsSheetWidget(
-                  onLeavesTap: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.supervisorLeaveManagement,
-                  ),
-                  onNotificationsTap: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.supervisorNotifications,
-                  ),
-                  onProfileTap: () {
-                    setState(() {
-                      _loadedScreens[4] ??= _screenBuilders[4]();
-                      _selectedIndex = 4;
-                      _selectedNavIndex = 4;
-                    });
-                  },
-                  onCustomersTap: () {
-                    setState(() {
-                      _loadedScreens[1] ??= _screenBuilders[1]();
-                      _selectedIndex = 1;
-                      _selectedNavIndex = 1;
-                    });
-                  },
-                  onRemoteWorkTap: () =>
-                      Navigator.pushNamed(context, AppRoutes.remoteWork),
-                ),
-              ),
-            );
-            return;
-          }
+    return PopScope(
+      canPop: _selectedIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_selectedIndex != 0) {
           setState(() {
-            _loadedScreens[index] ??= _screenBuilders[index]();
-            _selectedIndex = index;
-            _selectedNavIndex = index;
+            _selectedIndex = 0;
+            _selectedNavIndex = 0;
           });
-        },
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        body: LazyIndexedStack(
+          index: _selectedIndex,
+          itemCount: _screenBuilders.length,
+          itemBuilder: (ctx, index) => _screenBuilders[index](ctx),
+        ),
+        bottomNavigationBar: CustomBottomNavBarWidget(
+          items: _items,
+          selectedIndex: _selectedNavIndex,
+          onTabSelected: (index) {
+            if (index == 4) {
+              final authProfileCubit = context.read<AuthProfileCubit>();
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+                ),
+                backgroundColor: AppColors.cardBackground,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                builder: (_) => BlocProvider.value(
+                  value: authProfileCubit,
+                  child: SupervisorMoreOptionsSheetWidget(
+                    onLeavesTap: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.supervisorLeaveManagement,
+                    ),
+                    onNotificationsTap: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.supervisorNotifications,
+                    ),
+                    onPendingVerificationTap: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.pendingAttendanceVerification,
+                    ),
+                    onRollCallTap: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.supervisorWorkerRollCall,
+                    ),
+                    onProfileTap: () {
+                      setState(() {
+                        _selectedIndex = 4;
+                        _selectedNavIndex = 4;
+                      });
+                    },
+                    onCustomersTap: () {
+                      setState(() {
+                        _selectedIndex = 1;
+                        _selectedNavIndex = 1;
+                      });
+                    },
+                    onRemoteWorkTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.remoteWork),
+                  ),
+                ),
+              );
+              return;
+            }
+            setState(() {
+              _selectedIndex = index;
+              _selectedNavIndex = index;
+            });
+          },
+        ),
       ),
     );
   }

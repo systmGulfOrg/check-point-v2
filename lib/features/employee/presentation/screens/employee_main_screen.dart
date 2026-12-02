@@ -22,8 +22,7 @@ class EmployeeMainScreen extends StatefulWidget {
 class _EmployeeMainScreenState extends State<EmployeeMainScreen> {
   int _selectedIndex = 0;
   late final List<NavBarItemData> _items;
-  late final List<Widget Function()> _screenBuilders;
-  final Map<int, Widget> _loadedScreens = {};
+  late final List<WidgetBuilder> _screenBuilders;
 
   @override
   void initState() {
@@ -38,9 +37,7 @@ class _EmployeeMainScreenState extends State<EmployeeMainScreen> {
         labelKey: 'employee.nav.home',
       ),
     ];
-    final builders = <Widget Function()>[
-      () => const EmployeeHomeScreen(),
-    ];
+    final builders = <WidgetBuilder>[(_) => const EmployeeHomeScreen()];
 
     if (hasCustomers) {
       items.add(
@@ -50,7 +47,7 @@ class _EmployeeMainScreenState extends State<EmployeeMainScreen> {
         ),
       );
       builders.add(
-        () => MultiBlocProvider(
+        (_) => MultiBlocProvider(
           providers: [
             BlocProvider<AdminCustomersCubit>(
               create: (_) => sl<AdminCustomersCubit>()..load(type: 'Customer'),
@@ -73,7 +70,7 @@ class _EmployeeMainScreenState extends State<EmployeeMainScreen> {
         labelKey: 'employee.nav.clock',
       ),
     );
-    builders.add(() => const EmployeeClockScreen());
+    builders.add((_) => const EmployeeClockScreen());
 
     if (hasLeaves) {
       items.add(
@@ -82,7 +79,7 @@ class _EmployeeMainScreenState extends State<EmployeeMainScreen> {
           labelKey: 'employee.nav.leaves',
         ),
       );
-      builders.add(() => const LeavesDashboardScreen());
+      builders.add((_) => const LeavesDashboardScreen());
     }
 
     items.add(
@@ -91,30 +88,34 @@ class _EmployeeMainScreenState extends State<EmployeeMainScreen> {
         labelKey: 'employee.nav.settings',
       ),
     );
-    builders.add(() => const EmployeeSettingsScreen());
+    builders.add((_) => const EmployeeSettingsScreen());
 
     _items = items;
     _screenBuilders = builders;
-    _loadedScreens[0] = _screenBuilders[0]();
   }
 
   @override
   Widget build(BuildContext context) {
-    final screens = List<Widget>.generate(
-      _screenBuilders.length,
-      (index) => _loadedScreens[index] ?? const SizedBox.shrink(),
-    );
-
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: IndexedStack(index: _selectedIndex, children: screens),
-      bottomNavigationBar: EmployeeNavBarWidget(
-        items: _items,
-        selectedIndex: _selectedIndex,
-        onTabSelected: (index) {
-          _loadedScreens[index] ??= _screenBuilders[index]();
-          setState(() => _selectedIndex = index);
-        },
+    return PopScope(
+      canPop: _selectedIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_selectedIndex != 0) {
+          setState(() => _selectedIndex = 0);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        body: LazyIndexedStack(
+          index: _selectedIndex,
+          itemCount: _screenBuilders.length,
+          itemBuilder: (ctx, index) => _screenBuilders[index](ctx),
+        ),
+        bottomNavigationBar: EmployeeNavBarWidget(
+          items: _items,
+          selectedIndex: _selectedIndex,
+          onTabSelected: (index) => setState(() => _selectedIndex = index),
+        ),
       ),
     );
   }

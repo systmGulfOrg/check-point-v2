@@ -8,8 +8,10 @@ abstract class AdminAttendanceState with _$AdminAttendanceState {
   const factory AdminAttendanceState.initial() = _Initial;
   const factory AdminAttendanceState.loading() = _Loading;
   const factory AdminAttendanceState.success(
-    List<AdminAttendanceModel> records,
-  ) = _Success;
+    List<AdminAttendanceModel> records, {
+    @Default(false) bool hasMore,
+    @Default(false) bool isLoadingMore,
+  }) = _Success;
   const factory AdminAttendanceState.actionSuccess(String message) =
       _ActionSuccess;
   const factory AdminAttendanceState.error(String messageKey) = _Error;

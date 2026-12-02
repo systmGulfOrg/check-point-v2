@@ -21,7 +21,12 @@ mixin _$AdminAttendanceState {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<AdminAttendanceModel> records) success,
+    required TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )
+    success,
     required TResult Function(String message) actionSuccess,
     required TResult Function(String messageKey) error,
   }) => throw _privateConstructorUsedError;
@@ -29,7 +34,12 @@ mixin _$AdminAttendanceState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<AdminAttendanceModel> records)? success,
+    TResult? Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult? Function(String message)? actionSuccess,
     TResult? Function(String messageKey)? error,
   }) => throw _privateConstructorUsedError;
@@ -37,7 +47,12 @@ mixin _$AdminAttendanceState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<AdminAttendanceModel> records)? success,
+    TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult Function(String message)? actionSuccess,
     TResult Function(String messageKey)? error,
     required TResult orElse(),
@@ -139,7 +154,12 @@ class _$InitialImpl implements _Initial {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<AdminAttendanceModel> records) success,
+    required TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )
+    success,
     required TResult Function(String message) actionSuccess,
     required TResult Function(String messageKey) error,
   }) {
@@ -151,7 +171,12 @@ class _$InitialImpl implements _Initial {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<AdminAttendanceModel> records)? success,
+    TResult? Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult? Function(String message)? actionSuccess,
     TResult? Function(String messageKey)? error,
   }) {
@@ -163,7 +188,12 @@ class _$InitialImpl implements _Initial {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<AdminAttendanceModel> records)? success,
+    TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult Function(String message)? actionSuccess,
     TResult Function(String messageKey)? error,
     required TResult orElse(),
@@ -264,7 +294,12 @@ class _$LoadingImpl implements _Loading {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<AdminAttendanceModel> records) success,
+    required TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )
+    success,
     required TResult Function(String message) actionSuccess,
     required TResult Function(String messageKey) error,
   }) {
@@ -276,7 +311,12 @@ class _$LoadingImpl implements _Loading {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<AdminAttendanceModel> records)? success,
+    TResult? Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult? Function(String message)? actionSuccess,
     TResult? Function(String messageKey)? error,
   }) {
@@ -288,7 +328,12 @@ class _$LoadingImpl implements _Loading {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<AdminAttendanceModel> records)? success,
+    TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult Function(String message)? actionSuccess,
     TResult Function(String messageKey)? error,
     required TResult orElse(),
@@ -351,7 +396,11 @@ abstract class _$$SuccessImplCopyWith<$Res> {
     $Res Function(_$SuccessImpl) then,
   ) = __$$SuccessImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({List<AdminAttendanceModel> records});
+  $Res call({
+    List<AdminAttendanceModel> records,
+    bool hasMore,
+    bool isLoadingMore,
+  });
 }
 
 /// @nodoc
@@ -367,13 +416,25 @@ class __$$SuccessImplCopyWithImpl<$Res>
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
-  $Res call({Object? records = null}) {
+  $Res call({
+    Object? records = null,
+    Object? hasMore = null,
+    Object? isLoadingMore = null,
+  }) {
     return _then(
       _$SuccessImpl(
         null == records
             ? _value._records
             : records // ignore: cast_nullable_to_non_nullable
                   as List<AdminAttendanceModel>,
+        hasMore: null == hasMore
+            ? _value.hasMore
+            : hasMore // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        isLoadingMore: null == isLoadingMore
+            ? _value.isLoadingMore
+            : isLoadingMore // ignore: cast_nullable_to_non_nullable
+                  as bool,
       ),
     );
   }
@@ -382,8 +443,11 @@ class __$$SuccessImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$SuccessImpl implements _Success {
-  const _$SuccessImpl(final List<AdminAttendanceModel> records)
-    : _records = records;
+  const _$SuccessImpl(
+    final List<AdminAttendanceModel> records, {
+    this.hasMore = false,
+    this.isLoadingMore = false,
+  }) : _records = records;
 
   final List<AdminAttendanceModel> _records;
   @override
@@ -394,8 +458,15 @@ class _$SuccessImpl implements _Success {
   }
 
   @override
+  @JsonKey()
+  final bool hasMore;
+  @override
+  @JsonKey()
+  final bool isLoadingMore;
+
+  @override
   String toString() {
-    return 'AdminAttendanceState.success(records: $records)';
+    return 'AdminAttendanceState.success(records: $records, hasMore: $hasMore, isLoadingMore: $isLoadingMore)';
   }
 
   @override
@@ -403,12 +474,19 @@ class _$SuccessImpl implements _Success {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$SuccessImpl &&
-            const DeepCollectionEquality().equals(other._records, _records));
+            const DeepCollectionEquality().equals(other._records, _records) &&
+            (identical(other.hasMore, hasMore) || other.hasMore == hasMore) &&
+            (identical(other.isLoadingMore, isLoadingMore) ||
+                other.isLoadingMore == isLoadingMore));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(_records));
+  int get hashCode => Object.hash(
+    runtimeType,
+    const DeepCollectionEquality().hash(_records),
+    hasMore,
+    isLoadingMore,
+  );
 
   /// Create a copy of AdminAttendanceState
   /// with the given fields replaced by the non-null parameter values.
@@ -423,11 +501,16 @@ class _$SuccessImpl implements _Success {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<AdminAttendanceModel> records) success,
+    required TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )
+    success,
     required TResult Function(String message) actionSuccess,
     required TResult Function(String messageKey) error,
   }) {
-    return success(records);
+    return success(records, hasMore, isLoadingMore);
   }
 
   @override
@@ -435,11 +518,16 @@ class _$SuccessImpl implements _Success {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<AdminAttendanceModel> records)? success,
+    TResult? Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult? Function(String message)? actionSuccess,
     TResult? Function(String messageKey)? error,
   }) {
-    return success?.call(records);
+    return success?.call(records, hasMore, isLoadingMore);
   }
 
   @override
@@ -447,13 +535,18 @@ class _$SuccessImpl implements _Success {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<AdminAttendanceModel> records)? success,
+    TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult Function(String message)? actionSuccess,
     TResult Function(String messageKey)? error,
     required TResult orElse(),
   }) {
     if (success != null) {
-      return success(records);
+      return success(records, hasMore, isLoadingMore);
     }
     return orElse();
   }
@@ -500,10 +593,15 @@ class _$SuccessImpl implements _Success {
 }
 
 abstract class _Success implements AdminAttendanceState {
-  const factory _Success(final List<AdminAttendanceModel> records) =
-      _$SuccessImpl;
+  const factory _Success(
+    final List<AdminAttendanceModel> records, {
+    final bool hasMore,
+    final bool isLoadingMore,
+  }) = _$SuccessImpl;
 
   List<AdminAttendanceModel> get records;
+  bool get hasMore;
+  bool get isLoadingMore;
 
   /// Create a copy of AdminAttendanceState
   /// with the given fields replaced by the non-null parameter values.
@@ -584,7 +682,12 @@ class _$ActionSuccessImpl implements _ActionSuccess {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<AdminAttendanceModel> records) success,
+    required TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )
+    success,
     required TResult Function(String message) actionSuccess,
     required TResult Function(String messageKey) error,
   }) {
@@ -596,7 +699,12 @@ class _$ActionSuccessImpl implements _ActionSuccess {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<AdminAttendanceModel> records)? success,
+    TResult? Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult? Function(String message)? actionSuccess,
     TResult? Function(String messageKey)? error,
   }) {
@@ -608,7 +716,12 @@ class _$ActionSuccessImpl implements _ActionSuccess {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<AdminAttendanceModel> records)? success,
+    TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult Function(String message)? actionSuccess,
     TResult Function(String messageKey)? error,
     required TResult orElse(),
@@ -745,7 +858,12 @@ class _$ErrorImpl implements _Error {
   TResult when<TResult extends Object?>({
     required TResult Function() initial,
     required TResult Function() loading,
-    required TResult Function(List<AdminAttendanceModel> records) success,
+    required TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )
+    success,
     required TResult Function(String message) actionSuccess,
     required TResult Function(String messageKey) error,
   }) {
@@ -757,7 +875,12 @@ class _$ErrorImpl implements _Error {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? initial,
     TResult? Function()? loading,
-    TResult? Function(List<AdminAttendanceModel> records)? success,
+    TResult? Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult? Function(String message)? actionSuccess,
     TResult? Function(String messageKey)? error,
   }) {
@@ -769,7 +892,12 @@ class _$ErrorImpl implements _Error {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? initial,
     TResult Function()? loading,
-    TResult Function(List<AdminAttendanceModel> records)? success,
+    TResult Function(
+      List<AdminAttendanceModel> records,
+      bool hasMore,
+      bool isLoadingMore,
+    )?
+    success,
     TResult Function(String message)? actionSuccess,
     TResult Function(String messageKey)? error,
     required TResult orElse(),
