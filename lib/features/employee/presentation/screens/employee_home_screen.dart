@@ -205,11 +205,12 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            final leavesFuture = sl<AuthSessionStorage>().isFeatureEnabled('leave')
+            final leavesFuture =
+                sl<AuthSessionStorage>().isFeatureEnabled('leave')
                 ? context.read<LeavesCubit>().loadLeavesData()
                 : Future<void>.value();
             await Future.wait([
@@ -345,6 +346,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                         onToggleCheckInOut: _toggleCheckInOut,
                         isTodayHoliday: isTodayHoliday,
                         isTodayWeeklyOff: isTodayWeeklyOff,
+                        hasTodayCustomerVisits: cubit.hasTodayCustomerVisits,
                         holidayGreeting: holidayGreeting,
                         holidayName: holidayName,
                       ),

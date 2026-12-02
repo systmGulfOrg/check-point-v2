@@ -145,7 +145,7 @@ class _EmployeeClockScreenState extends State<EmployeeClockScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -287,6 +287,7 @@ class _EmployeeClockScreenState extends State<EmployeeClockScreen> {
                         onToggleCheckInOut: _toggleCheckInOut,
                         isTodayHoliday: isTodayHoliday,
                         isTodayWeeklyOff: isTodayWeeklyOff,
+                        hasTodayCustomerVisits: cubit.hasTodayCustomerVisits,
                         holidayGreeting: holidayGreeting,
                         holidayName: holidayName,
                       ),

@@ -58,4 +58,9 @@ abstract class LeavesApiService {
   Future<dynamic> submitShortLeaveRequest(
     @Body() Map<String, dynamic> body,
   );
+
+  @POST(ApiConstants.manualPermit)
+  Future<dynamic> createManualPermit(
+    @Body() Map<String, dynamic> body,
+  );
 }

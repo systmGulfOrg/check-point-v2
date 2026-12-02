@@ -309,4 +309,37 @@ class LeavesRepoImpl implements LeavesRepo {
       return ApiResult.failure(ApiFailureMapper.map(e));
     }
   }
+
+  @override
+  Future<ApiResult<ShortLeaveModel>> createManualPermit({
+    required String employeeId,
+    required DateTime date,
+    required String permitType,
+    required String startTime,
+    required String endTime,
+    String? reason,
+    bool autoApprove = true,
+  }) async {
+    try {
+      final dateStr =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      final jsonBody = <String, dynamic>{
+        'employeeId': employeeId,
+        'date': dateStr,
+        'permitType': permitType,
+        'startTime': startTime,
+        'endTime': endTime,
+        'autoApprove': autoApprove,
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+      };
+      final res = await api.createManualPermit(jsonBody);
+      final json =
+          (res is Map<String, dynamic> && res['value'] is Map<String, dynamic>)
+          ? res['value'] as Map<String, dynamic>
+          : (res is Map<String, dynamic> ? res : <String, dynamic>{});
+      return ApiResult.success(ShortLeaveModel.fromJson(json));
+    } catch (e, _) {
+      return ApiResult.failure(ApiFailureMapper.map(e));
+    }
+  }
 }

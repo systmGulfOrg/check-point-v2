@@ -133,7 +133,7 @@ class _RequestPermissionScreenState extends State<RequestPermissionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         title: Text(
           'permissions.request.title'.tr(context: context),

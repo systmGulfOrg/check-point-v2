@@ -46,4 +46,14 @@ abstract class LeavesRepo {
   Future<ApiResult<ShortLeaveModel>> submitShortLeaveRequest(
     ShortLeaveRequestBody body,
   );
+
+  Future<ApiResult<ShortLeaveModel>> createManualPermit({
+    required String employeeId,
+    required DateTime date,
+    required String permitType,
+    required String startTime,
+    required String endTime,
+    String? reason,
+    bool autoApprove = true,
+  });
 }

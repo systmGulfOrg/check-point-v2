@@ -22,6 +22,7 @@ class EmployeeTodayCardWidget extends StatelessWidget {
     required this.onToggleCheckInOut,
     this.isTodayHoliday = false,
     this.isTodayWeeklyOff = false,
+    this.hasTodayCustomerVisits = false,
     this.holidayGreeting,
     this.holidayName,
     super.key,
@@ -38,11 +39,19 @@ class EmployeeTodayCardWidget extends StatelessWidget {
   final VoidCallback onToggleCheckInOut;
   final bool isTodayHoliday;
   final bool isTodayWeeklyOff;
+  final bool hasTodayCustomerVisits;
   final String? holidayGreeting;
   final String? holidayName;
 
   @override
   Widget build(BuildContext context) {
+    final showsAction =
+        isTodayHoliday ||
+        isTodayWeeklyOff ||
+        !hasCheckedOut ||
+        isCheckedIn ||
+        hasTodayCustomerVisits;
+
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
@@ -68,16 +77,19 @@ class EmployeeTodayCardWidget extends StatelessWidget {
               color: AppColors.brandPrimaryDark,
             ),
           ),
-          hSpace(16),
-          EmployeeTodayActionWidget(
-            isCheckedIn: isCheckedIn,
-            hasCheckedOut: hasCheckedOut,
-            isTodayHoliday: isTodayHoliday,
-            isTodayWeeklyOff: isTodayWeeklyOff,
-            onToggleCheckInOut: onToggleCheckInOut,
-            holidayGreeting: holidayGreeting,
-            holidayName: holidayName,
-          ),
+          if (showsAction) ...[
+            hSpace(16),
+            EmployeeTodayActionWidget(
+              isCheckedIn: isCheckedIn,
+              hasCheckedOut: hasCheckedOut,
+              isTodayHoliday: isTodayHoliday,
+              isTodayWeeklyOff: isTodayWeeklyOff,
+              hasTodayCustomerVisits: hasTodayCustomerVisits,
+              onToggleCheckInOut: onToggleCheckInOut,
+              holidayGreeting: holidayGreeting,
+              holidayName: holidayName,
+            ),
+          ],
           hSpace(16),
           EmployeeTodayTimesRowWidget(
             checkInTime: checkInTime,

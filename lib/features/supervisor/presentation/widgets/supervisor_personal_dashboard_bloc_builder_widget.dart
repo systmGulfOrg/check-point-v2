@@ -166,6 +166,7 @@ class SupervisorPersonalDashboardBlocBuilderWidget extends StatelessWidget {
                 workModeText: workMode.tr(context: context),
                 isTodayHoliday: isTodayHoliday,
                 isTodayWeeklyOff: isTodayWeeklyOff,
+                hasTodayCustomerVisits: cubit.hasTodayCustomerVisits,
                 onToggleCheckInOut: () => _toggleCheckInOut(context),
               ),
             ],
