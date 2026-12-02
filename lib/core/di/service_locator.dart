@@ -25,6 +25,7 @@ import 'package:check_point_v2/features/attendance_points/data/repos/attendance_
 import 'package:check_point_v2/features/attendance_points/data/repos/attendance_points_repo_impl.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/cubit/points_cubit.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/cubit/admin_points_cubit.dart';
+import 'package:check_point_v2/features/attendance_points/presentation/cubit/admin_points_settings_cubit.dart';
 import 'package:check_point_v2/features/attendance_points/presentation/cubit/exchange_cubit.dart';
 import 'package:check_point_v2/features/overtime/data/apis/overtime_api_service.dart';
 import 'package:check_point_v2/features/overtime/data/repos/overtime_repo.dart';
@@ -62,6 +63,7 @@ import 'package:check_point_v2/features/admin/presentation/cubit/locations/admin
 import 'package:check_point_v2/features/admin/presentation/cubit/employee/admin_employees_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/deleted_employees/admin_deleted_employees_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/leave_requests/admin_leave_requests_cubit.dart';
+import 'package:check_point_v2/features/admin/presentation/cubit/manual_permit/admin_manual_permit_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/plans/admin_plans_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/company_rules/admin_company_rules_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/shifts_policies/admin_shifts_policies_cubit.dart';
@@ -661,6 +663,15 @@ Future<void> setupServiceLocator() async {
   );
   sl.registerFactory<AdminPointsCubit>(
     () => AdminPointsCubit(pointsRepo: sl<AttendancePointsRepo>()),
+  );
+  sl.registerFactory<AdminPointsSettingsCubit>(
+    () => AdminPointsSettingsCubit(pointsRepo: sl<AttendancePointsRepo>()),
+  );
+  sl.registerFactory<AdminManualPermitCubit>(
+    () => AdminManualPermitCubit(
+      employeeRepo: sl<AdminEmployeeRepo>(),
+      leavesRepo: sl<LeavesRepo>(),
+    ),
   );
   sl.registerFactory<ExchangeCubit>(
     () => ExchangeCubit(

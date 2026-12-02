@@ -38,7 +38,7 @@ class AdminRequestDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.white,
+    backgroundColor: AppColors.pageBackground,
     appBar: AppBar(
       backgroundColor: AppColors.white,
       elevation: 0,

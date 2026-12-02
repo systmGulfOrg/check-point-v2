@@ -16,7 +16,19 @@ class AdminTopBarWidget extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Image.asset(AppAssets.logo, height: 45.h, fit: BoxFit.contain),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackground,
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Image.asset(
+            AppAssets.logo,
+            height: 36.h,
+            fit: BoxFit.contain,
+          ),
+        ),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [

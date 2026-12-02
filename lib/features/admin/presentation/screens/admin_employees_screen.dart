@@ -18,12 +18,30 @@ class AdminEmployeesScreen extends StatefulWidget {
 
 class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
   String _selectedFilter = 'admin.employees.filterAll';
 
   @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+    if (currentScroll >= maxScroll - 200) {
+      context.read<AdminEmployeesCubit>().loadMoreEmployees();
+    }
   }
 
   @override
@@ -33,6 +51,7 @@ class _AdminEmployeesScreenState extends State<AdminEmployeesScreen> {
         color: AppColors.brandPrimary,
         onRefresh: context.read<AdminEmployeesCubit>().loadEmployees,
         child: SingleChildScrollView(
+          controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           child: Column(

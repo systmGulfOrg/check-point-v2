@@ -86,8 +86,8 @@ class AdminManageScreen extends StatelessWidget {
               icon: Icons.gavel_rounded,
               iconColor: AppColors.error,
               iconBackgroundColor: AppColors.error.withValues(alpha: 0.1),
-              titleKey: 'لائحة الجزاءات والمخالفات',
-              subtitleKey: 'رصد مخالفات لائحة السلوك والخصومات',
+              titleKey: 'admin.manage.disciplinary',
+              subtitleKey: 'admin.manage.disciplinarySub',
               onTap: () => Navigator.pushNamed(
                 context,
                 AppRoutes.disciplinaryRecordViolation,

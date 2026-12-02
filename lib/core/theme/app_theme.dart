@@ -18,14 +18,16 @@ class AppTheme {
         surface: AppColors.cardBackground,
         brightness: Brightness.light,
       ),
-      scaffoldBackgroundColor: AppColors.white,
-      canvasColor: AppColors.white,
+      scaffoldBackgroundColor: AppColors.pageBackground,
+      canvasColor: AppColors.pageBackground,
       cardColor: AppColors.cardBackground,
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.white,
+        surfaceTintColor: AppColors.transparent,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
+        shape: const Border(bottom: BorderSide(color: AppColors.border)),
         centerTitle: false,
         titleTextStyle: AppTextStyles.font18Bold.copyWith(
           color: AppColors.textPrimary,

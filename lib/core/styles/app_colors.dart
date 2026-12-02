@@ -3,32 +3,32 @@ import 'package:flutter/material.dart';
 class AppColors {
   const AppColors._();
 
-  static const Color brandPrimary = Color(0xFFF57C00);
-  static const Color brandPrimaryDark = Color(0xFFE36F00);
-  static const Color brandSecondary = Color(0xFF4B5563);
-  static const Color brandInk = Color(0xFF334155);
-  static const Color brandGradientStart = Color(0xFFFFA726);
-  static const Color brandGradientEnd = Color(0xFFE86F00);
+  static const Color brandPrimary = Color(0xFFF37602);
+  static const Color brandPrimaryDark = Color(0xFFD16102);
+  static const Color brandSecondary = Color(0xFF475569);
+  static const Color brandInk = Color(0xFF0A1330);
+  static const Color brandGradientStart = Color(0xFFFF8A1F);
+  static const Color brandGradientEnd = Color(0xFFE06500);
   static const LinearGradient brandGradient = LinearGradient(
     begin: AlignmentDirectional.centerStart,
     end: AlignmentDirectional.centerEnd,
     colors: [brandGradientStart, brandGradientEnd],
   );
 
-  static const Color pageBackground = Color(0xFFFFFFFF);
+  static const Color pageBackground = Color(0xFFF3F5F9);
   static const Color cardBackground = Color(0xFFFFFFFF);
   static const Color fieldBackground = Color(0xFFFFFFFF);
-  static const Color softBrandBackground = Color(0xFFFFF1E3);
-  static const Color selectedBackground = Color(0xFFFFE8D1);
-  static const Color shadow = Color(0x140F172A);
-  static const Color infoBackground = Color(0xFFFFF6ED);
-  static const Color iconTileBackground = Color(0xFFFFF3E6);
+  static const Color softBrandBackground = Color(0xFFFFF4EA);
+  static const Color selectedBackground = Color(0xFFFFE7CE);
+  static const Color shadow = Color(0x0D0A1330);
+  static const Color infoBackground = Color(0xFFFFF7EF);
+  static const Color iconTileBackground = Color(0xFFFFF4EA);
 
-  static const Color textPrimary = Color(0xFF344054);
-  static const Color textSecondary = Color(0xFF667085);
-  static const Color placeholder = Color(0xFF98A2B3);
+  static const Color textPrimary = Color(0xFF0A1330);
+  static const Color textSecondary = Color(0xFF5E6A85);
+  static const Color placeholder = Color(0xFF94A3B8);
 
-  static const Color border = Color(0xFFD6DDEA);
+  static const Color border = Color(0xFFEDF0F5);
   static const Color error = Color(0xFFDC2626);
   static const Color success = Color(0xFF16A34A);
   static const Color warning = Color(0xFFF59E0B);

@@ -14,8 +14,17 @@ class AdminEmployeesCubit extends SafeCubit<AdminEmployeesState> {
   List<EmployeeModel> allEmployees = const [];
   List<EmployeeModel> get employees => allEmployees;
   String? roleFilter;
+  int _currentPage = 0;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
+
+  bool get hasMore => _hasMore;
+  bool get isLoadingMore => _isLoadingMore;
 
   Future<void> loadEmployees({int page = 0, int pageSize = 20}) async {
+    _currentPage = page;
+    _hasMore = true;
+    _isLoadingMore = false;
     emit(const AdminEmployeesState.loading());
     final result = await employeeRepo.getEmployees(
       page: page,
@@ -23,6 +32,9 @@ class AdminEmployeesCubit extends SafeCubit<AdminEmployeesState> {
     );
     result.when(
       success: (data) {
+        if (data.isEmpty || data.length < pageSize) {
+          _hasMore = false;
+        }
         allEmployees = data;
         safeEmit(
           AdminEmployeesState.success(
@@ -36,12 +48,42 @@ class AdminEmployeesCubit extends SafeCubit<AdminEmployeesState> {
     );
   }
 
+  Future<void> loadMoreEmployees({int pageSize = 20}) async {
+    if (!_hasMore || _isLoadingMore) return;
+    _isLoadingMore = true;
+    final nextPage = _currentPage + 1;
+    final result = await employeeRepo.getEmployees(
+      page: nextPage,
+      pageSize: pageSize,
+    );
+    result.when(
+      success: (data) {
+        _isLoadingMore = false;
+        if (data.isEmpty || data.length < pageSize) {
+          _hasMore = false;
+        }
+        _currentPage = nextPage;
+        allEmployees = [...allEmployees, ...data];
+        safeEmit(
+          AdminEmployeesState.success(
+            employees: _filteredEmployees,
+            roleFilter: roleFilter,
+          ),
+        );
+      },
+      failure: (_) {
+        _isLoadingMore = false;
+      },
+    );
+  }
+
   Future<void> search(String value) async {
     final query = value.trim();
     if (query.isEmpty) {
       await loadEmployees();
       return;
     }
+    _hasMore = false;
     safeEmit(const AdminEmployeesState.loading());
     final result = await employeeRepo.searchEmployees(searchKey: query);
     result.when(

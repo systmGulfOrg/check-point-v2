@@ -26,6 +26,9 @@ class CheckPointApp extends StatelessWidget {
             supportedLocales: context.supportedLocales,
             locale: context.locale,
             initialRoute: initialRoute,
+            onGenerateInitialRoutes: (initialRoute) => [
+              AppRouter.onGenerateRoute(RouteSettings(name: initialRoute)),
+            ],
             onGenerateRoute: AppRouter.onGenerateRoute,
             builder: (context, child) => BlocProvider.value(
               value: sl<ConnectivityCubit>(),

@@ -51,6 +51,10 @@ class ApiConstants {
   static const String pointsLeaderboard = '/api/points/leaderboard';
   static const String pointsPreview = '/api/points/preview';
   static const String adminPointsEmployees = '/api/admin/points/employees';
+  static const String adminPointsSettings = '/api/v2/admin/points/settings';
+  static const String adminPointsRecalculateRange =
+      '/api/v2/admin/points/recalculate-range';
+  static const String manualPermit = '/api/v2/permits/manual';
 
   static const String offlineAttendanceSync = '/api/v2/attendance/offline-sync';
   static const String pendingAttendanceVerification =

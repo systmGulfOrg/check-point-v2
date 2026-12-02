@@ -7,10 +7,39 @@ import '../../data/models/notification_model.dart';
 import '../cubit/notifications_cubit.dart';
 import 'notification_card_widget.dart';
 
-class NotificationsListWidget extends StatelessWidget {
+class NotificationsListWidget extends StatefulWidget {
   const NotificationsListWidget({required this.notifications, super.key});
 
   final List<NotificationModel> notifications;
+
+  @override
+  State<NotificationsListWidget> createState() => _NotificationsListWidgetState();
+}
+
+class _NotificationsListWidgetState extends State<NotificationsListWidget> {
+  final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    final currentScroll = _scrollController.position.pixels;
+    if (currentScroll >= maxScroll - 200) {
+      context.read<NotificationsCubit>().loadMore();
+    }
+  }
 
   Future<void> _handleNotificationTap(
     BuildContext context,
@@ -22,10 +51,7 @@ class NotificationsListWidget extends StatelessWidget {
 
     var isAdmin = false;
     if (sl.isRegistered<AuthSessionStorage>()) {
-      final roles = await sl<AuthSessionStorage>().readUserRoles();
-      isAdmin = roles.any(
-        (r) => r.toLowerCase() == 'admin' || r.toLowerCase() == 'hr',
-      );
+      isAdmin = await sl<AuthSessionStorage>().isCurrentRoleAdmin();
     }
 
     final route = PushRouteResolver.resolve(
@@ -40,12 +66,32 @@ class NotificationsListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.watch<NotificationsCubit>();
+    final isLoadingMore = cubit.isLoadingMore;
+    final itemCount = widget.notifications.length + (isLoadingMore ? 1 : 0);
+
     return ListView.separated(
+      controller: _scrollController,
       padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
-      itemCount: notifications.length,
+      itemCount: itemCount,
       separatorBuilder: (_, _) => hSpace(10),
       itemBuilder: (context, index) {
-        final notification = notifications[index];
+        if (index >= widget.notifications.length) {
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: const Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: AppColors.brandPrimary,
+                ),
+              ),
+            ),
+          );
+        }
+        final notification = widget.notifications[index];
         return NotificationCardWidget(
           typeKey: 'supervisor.notifications.info',
           titleKey: notification.title,

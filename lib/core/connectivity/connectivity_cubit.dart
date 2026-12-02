@@ -16,7 +16,14 @@ class ConnectivityCubit extends SafeCubit<ConnectivityState> {
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   StreamSubscription<List<PendingAttendanceTableData>>? _pendingSubscription;
+  Timer? _retryTimer;
   void Function()? onOnlineRestored;
+
+  List<ConnectivityResult> _lastResults = [];
+
+  bool get hasNetworkInterface =>
+      _lastResults.isEmpty ||
+      _lastResults.any((r) => r != ConnectivityResult.none);
 
   ConnectivityCubit({
     Connectivity? connectivity,
@@ -27,9 +34,9 @@ class ConnectivityCubit extends SafeCubit<ConnectivityState> {
            probeDio ??
            Dio(
              BaseOptions(
-               connectTimeout: const Duration(seconds: 3),
-               receiveTimeout: const Duration(seconds: 3),
-               sendTimeout: const Duration(seconds: 3),
+               connectTimeout: const Duration(seconds: 8),
+               receiveTimeout: const Duration(seconds: 8),
+               sendTimeout: const Duration(seconds: 8),
              ),
            ),
        super(const ConnectivityState()) {
@@ -56,11 +63,13 @@ class ConnectivityCubit extends SafeCubit<ConnectivityState> {
 
   Future<void> checkConnectivity([List<ConnectivityResult>? results]) async {
     final currentResults = results ?? await connectivity.checkConnectivity();
-    final hasNetworkInterface = currentResults.any(
+    _lastResults = currentResults;
+    final hasInterface = currentResults.any(
       (r) => r != ConnectivityResult.none,
     );
 
-    if (!hasNetworkInterface) {
+    if (!hasInterface) {
+      _stopRetryTimer();
       _updateOnlineStatus(false);
       return;
     }
@@ -69,6 +78,40 @@ class ConnectivityCubit extends SafeCubit<ConnectivityState> {
     final isReachable = await _probeServer();
     safeEmit(state.copyWith(isChecking: false));
     _updateOnlineStatus(isReachable);
+
+    if (!isReachable) {
+      _startRetryTimer();
+    } else {
+      _stopRetryTimer();
+    }
+  }
+
+  void _startRetryTimer() {
+    _retryTimer?.cancel();
+    _retryTimer = Timer.periodic(const Duration(seconds: 15), (_) async {
+      final isReachable = await _probeServer();
+      if (isReachable) {
+        _stopRetryTimer();
+        _updateOnlineStatus(true);
+      }
+    });
+  }
+
+  void _stopRetryTimer() {
+    _retryTimer?.cancel();
+    _retryTimer = null;
+  }
+
+  void markOnline() {
+    _stopRetryTimer();
+    _updateOnlineStatus(true);
+  }
+
+  void markOffline() {
+    _updateOnlineStatus(false);
+    if (hasNetworkInterface) {
+      _startRetryTimer();
+    }
   }
 
   Future<bool> _probeServer() async {
@@ -78,15 +121,18 @@ class ConnectivityCubit extends SafeCubit<ConnectivityState> {
       return (response.statusCode ?? 0) >= 200 &&
           (response.statusCode ?? 0) < 400;
     } catch (_) {
-      // Secondary check: internet lookup
-      try {
-        final result = await InternetAddress.lookup(
-          'google.com',
-        ).timeout(const Duration(seconds: 3));
-        return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
-      } catch (_) {
-        return false;
+      // Secondary check: internet lookup with fallback hosts
+      for (final host in ['google.com', 'cloudflare.com', '1.1.1.1']) {
+        try {
+          final result = await InternetAddress.lookup(
+            host,
+          ).timeout(const Duration(seconds: 4));
+          if (result.isNotEmpty && result[0].rawAddress.isNotEmpty) {
+            return true;
+          }
+        } catch (_) {}
       }
+      return false;
     }
   }
 
@@ -101,6 +147,7 @@ class ConnectivityCubit extends SafeCubit<ConnectivityState> {
 
   @override
   Future<void> close() {
+    _stopRetryTimer();
     _connectivitySubscription?.cancel();
     _pendingSubscription?.cancel();
     return super.close();

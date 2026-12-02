@@ -11,9 +11,15 @@ class NotificationsRepoImpl implements NotificationsRepo {
   final NotificationsApiService api;
 
   @override
-  Future<ApiResult<NotificationPageModel>> getNotifications() async {
+  Future<ApiResult<NotificationPageModel>> getNotifications({
+    int index = 0,
+    int itemCount = 50,
+  }) async {
     try {
-      final response = await api.getNotifications();
+      final response = await api.getNotifications(
+        index: index,
+        itemCount: itemCount,
+      );
       final value = response['value'];
       final items = value is Map<String, dynamic> ? value['items'] : null;
       final list = items is List

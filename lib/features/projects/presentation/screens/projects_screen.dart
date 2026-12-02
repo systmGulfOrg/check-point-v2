@@ -67,7 +67,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: AppColors.white,

@@ -24,7 +24,7 @@ class RemoteWorkScreen extends StatelessWidget {
         return DefaultTabController(
           length: 2,
           child: Scaffold(
-            backgroundColor: AppColors.white,
+            backgroundColor: AppColors.pageBackground,
             appBar: AppBar(
               backgroundColor: AppColors.white,
               foregroundColor: AppColors.textPrimary,

@@ -149,6 +149,21 @@ class AdminEmployeesBlocBuilderWidget extends StatelessWidget {
                       ),
                       hSpace(10),
                     ],
+                    if (context.watch<AdminEmployeesCubit>().isLoadingMore) ...[
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        child: const Center(
+                          child: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: AppColors.brandPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
         _ => const SizedBox.shrink(),
