@@ -140,6 +140,10 @@ class _LeavesDashboardScreenState extends State<LeavesDashboardScreen> {
       backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         centerTitle: false,
+        // A back arrow only when opened as its own page (e.g. from the home
+        // leave card), not as the leave tab of the main screen.
+        automaticallyImplyLeading:
+            ModalRoute.of(context)?.settings.name == AppRoutes.leavesDashboard,
         title: Text(
           'leaves.dashboard.title'.tr(context: context),
           style: AppTextStyles.font24Bold,
