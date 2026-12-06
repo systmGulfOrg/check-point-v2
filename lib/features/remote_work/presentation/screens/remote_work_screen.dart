@@ -3,7 +3,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:check_point_v2/core/core.dart';
 import '../widgets/remote_work_access_gate_widget.dart';
 import '../widgets/remote_work_bloc_listener_widget.dart';
-import '../widgets/remote_work_my_requests_bloc_builder_widget.dart';
 
 class RemoteWorkScreen extends StatelessWidget {
   const RemoteWorkScreen({required this.sessionStorage, super.key});
@@ -35,18 +34,11 @@ class RemoteWorkScreen extends StatelessWidget {
               ),
             ),
             body: RemoteWorkBlocListenerWidget(
-              child: Column(
-                children: [
-                  RemoteWorkMyRequestsBlocBuilderWidget(employeeId: employeeId),
-                  Expanded(
-                    child: RemoteWorkAccessGateWidget(
-                      isAdmin: isAdmin,
-                      canReview: canReview,
-                      canRequest: !isAdmin,
-                      currentEmployeeId: employeeId,
-                    ),
-                  ),
-                ],
+              child: RemoteWorkAccessGateWidget(
+                isAdmin: isAdmin,
+                canReview: canReview,
+                canRequest: !isAdmin,
+                currentEmployeeId: employeeId,
               ),
             ),
           ),

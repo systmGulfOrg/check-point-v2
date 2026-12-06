@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:check_point_v2/core/core.dart';
 import 'remote_work_bloc_builder_widget.dart';
+import 'remote_work_my_requests_bloc_builder_widget.dart';
+import 'remote_work_my_requests_tab_label_bloc_selector_widget.dart';
 
 class RemoteWorkTabsWidget extends StatelessWidget {
   const RemoteWorkTabsWidget({
@@ -35,7 +37,7 @@ class RemoteWorkTabsWidget extends StatelessWidget {
     if (showOnsite &&
         (availablePolicyTypes == null ||
             availablePolicyTypes!.contains('onsite'))) {
-      tabs.add(Tab(text: 'remoteWork.onsiteTab'.tr(context: context)));
+      tabs.add(Tab(text: 'remoteWork.tab.onsite'.tr(context: context)));
       views.add(
         RemoteWorkBlocBuilderWidget(
           isAdmin: isAdmin,
@@ -50,7 +52,7 @@ class RemoteWorkTabsWidget extends StatelessWidget {
     if (showRemote &&
         (availablePolicyTypes == null ||
             availablePolicyTypes!.contains('remote'))) {
-      tabs.add(Tab(text: 'remoteWork.remoteTab'.tr(context: context)));
+      tabs.add(Tab(text: 'remoteWork.tab.remote'.tr(context: context)));
       views.add(
         RemoteWorkBlocBuilderWidget(
           isAdmin: isAdmin,
@@ -65,7 +67,7 @@ class RemoteWorkTabsWidget extends StatelessWidget {
     if (showHybrid &&
         (availablePolicyTypes == null ||
             availablePolicyTypes!.contains('hybrid'))) {
-      tabs.add(Tab(text: 'remoteWork.hybridTab'.tr(context: context)));
+      tabs.add(Tab(text: 'remoteWork.tab.hybrid'.tr(context: context)));
       views.add(
         RemoteWorkBlocBuilderWidget(
           isAdmin: isAdmin,
@@ -76,6 +78,19 @@ class RemoteWorkTabsWidget extends StatelessWidget {
           policyType: 'hybrid',
         ),
       );
+    }
+
+    // The user's own requests come last, so the policies open first.
+    final employeeId = currentEmployeeId;
+    if (employeeId != null && employeeId.isNotEmpty) {
+      tabs.add(
+        Tab(
+          child: RemoteWorkMyRequestsTabLabelBlocSelectorWidget(
+            employeeId: employeeId,
+          ),
+        ),
+      );
+      views.add(RemoteWorkMyRequestsBlocBuilderWidget(employeeId: employeeId));
     }
 
     if (tabs.isEmpty) return const SizedBox.shrink();
