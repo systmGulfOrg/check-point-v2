@@ -12,6 +12,7 @@ import 'package:check_point_v2/features/supervisor/presentation/screens/pending_
 import 'package:check_point_v2/features/supervisor/presentation/cubit/verification/pending_verification_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:check_point_v2/features/ai/presentation/cubit/ai_settings_cubit.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:check_point_v2/features/admin/data/models/account_requests/account_requests_response_model.dart';
@@ -390,6 +391,10 @@ class AppRouter {
               ),
               BlocProvider<NotificationsCubit>(
                 create: (_) => sl<NotificationsCubit>()..load(),
+              ),
+              // Lazy: created (and loaded) only when the AI section is shown.
+              BlocProvider<AiSettingsCubit>(
+                create: (_) => sl<AiSettingsCubit>(),
               ),
             ],
             child: const AdminMainScreen(),

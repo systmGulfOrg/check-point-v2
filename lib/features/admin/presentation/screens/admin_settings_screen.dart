@@ -54,8 +54,10 @@ class AdminSettingsScreen extends StatelessWidget {
             hSpace(20),
             const AuthProfileCardWidget(),
             hSpace(20),
-            const AiSettingsWidget(),
-            hSpace(20),
+            if (sl<AuthSessionStorage>().isFeatureEnabled('ai_assistant')) ...[
+              const AiSettingsWidget(),
+              hSpace(20),
+            ],
             AdminSettingsSectionCardWidget(
               sectionTitleKey: 'admin.settings.sectionAccount',
               tiles: [

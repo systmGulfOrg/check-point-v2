@@ -15,14 +15,21 @@ class AiSettingsCubit extends SafeCubit<AiSettingsState> {
     );
   }
 
-  Future<void> save({required bool enabled, String? apiKey}) async {
+  /// Returns whether the settings were saved.
+  Future<bool> save({required bool enabled, String? apiKey}) async {
     emit(AiSettingsState(settings: state.settings, saving: true));
     final result = await repo.updateSettings(enabled: enabled, apiKey: apiKey);
-    result.when(
-      success: (value) => safeEmit(AiSettingsState(settings: value)),
-      failure: (f) => safeEmit(
-        AiSettingsState(settings: state.settings, error: f.messageKey),
-      ),
+    return result.when(
+      success: (value) {
+        safeEmit(AiSettingsState(settings: value));
+        return true;
+      },
+      failure: (f) {
+        safeEmit(
+          AiSettingsState(settings: state.settings, error: f.messageKey),
+        );
+        return false;
+      },
     );
   }
 }
