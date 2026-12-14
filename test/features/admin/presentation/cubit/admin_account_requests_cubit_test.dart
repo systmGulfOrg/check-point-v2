@@ -5,6 +5,7 @@ import 'package:check_point_v2/features/admin/data/models/account_requests/appro
 import 'package:check_point_v2/features/admin/data/models/employee/add_employee_request_body.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/edit_employee_request_body.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/employee_model.dart';
+import 'package:check_point_v2/features/admin/data/models/employee/employees_response_model.dart';
 import 'package:check_point_v2/features/admin/data/repos/admin_employee_repo.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/account_requests/admin_account_requests_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/account_requests/admin_account_requests_state.dart';
@@ -35,6 +36,12 @@ class _FakeAdminEmployeeRepo implements AdminEmployeeRepo {
 
   final calls = <({int page, String? status, String? search, bool newestFirst})>[];
   bool fail = false;
+
+  @override
+  Future<ApiResult<EmployeesPageModel>> getEmployeesPage({
+    required int page,
+    required int pageSize,
+  }) async => const ApiResult.success(EmployeesPageModel());
 
   /// Behaves like GET /api/v2/account-requests: filters, searches and pages.
   @override

@@ -1,4 +1,5 @@
 import 'package:check_point_v2/core/core.dart';
+import 'package:check_point_v2/features/admin/data/models/employee/employees_response_model.dart';
 import 'package:check_point_v2/features/admin/data/models/account_requests/account_requests_response_model.dart';
 import 'package:check_point_v2/features/admin/data/models/account_requests/approve_account_request_body.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/add_employee_request_body.dart';
@@ -6,6 +7,11 @@ import 'package:check_point_v2/features/admin/data/models/employee/edit_employee
 import 'package:check_point_v2/features/admin/data/models/employee/employee_model.dart';
 
 abstract class AdminEmployeeRepo {
+  Future<ApiResult<EmployeesPageModel>> getEmployeesPage({
+    required int page,
+    required int pageSize,
+  });
+
   Future<ApiResult<List<EmployeeModel>>> getEmployees({
     required int page,
     required int pageSize,

@@ -110,7 +110,12 @@ class AdminEmployeesBlocBuilderWidget extends StatelessWidget {
                     Text(
                       'admin.employees.countHeader'.tr(
                         context: context,
-                        args: [employees.length.toString()],
+                        args: [
+                          context
+                              .read<AdminEmployeesCubit>()
+                              .totalCount
+                              .toString(),
+                        ],
                       ),
                       style: AppTextStyles.font13Regular.copyWith(
                         color: AppColors.textSecondary,
