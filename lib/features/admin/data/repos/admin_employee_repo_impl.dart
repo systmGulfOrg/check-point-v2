@@ -5,11 +5,27 @@ import 'package:check_point_v2/features/admin/data/models/account_requests/appro
 import 'package:check_point_v2/features/admin/data/models/employee/add_employee_request_body.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/edit_employee_request_body.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/employee_model.dart';
+import 'package:check_point_v2/features/admin/data/models/employee/employees_response_model.dart';
 import 'admin_employee_repo.dart';
 
 class AdminEmployeeRepoImpl implements AdminEmployeeRepo {
   AdminEmployeeRepoImpl({required this.api});
   final AdminApiService api;
+
+  @override
+  Future<ApiResult<EmployeesPageModel>> getEmployeesPage({
+    required int page,
+    required int pageSize,
+  }) async {
+    try {
+      final response = await api.getEmployees(itemCount: pageSize, index: page);
+      return ApiResult.success(
+        response.value ?? const EmployeesPageModel(),
+      );
+    } catch (e) {
+      return ApiResult.failure(ApiFailureMapper.map(e));
+    }
+  }
 
   @override
   Future<ApiResult<List<EmployeeModel>>> getEmployees({

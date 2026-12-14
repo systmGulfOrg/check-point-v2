@@ -54,11 +54,10 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            if (!keystorePropertiesFile.exists()) {
+                throw GradleException("Release builds require android/key.properties; refusing to use the debug keystore")
             }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

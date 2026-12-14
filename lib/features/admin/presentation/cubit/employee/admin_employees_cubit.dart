@@ -12,6 +12,7 @@ class AdminEmployeesCubit extends SafeCubit<AdminEmployeesState> {
 
   final AdminEmployeeRepo employeeRepo;
   List<EmployeeModel> allEmployees = const [];
+  int totalCount = 0;
   List<EmployeeModel> get employees => allEmployees;
   String? roleFilter;
   int _currentPage = 0;
@@ -26,16 +27,18 @@ class AdminEmployeesCubit extends SafeCubit<AdminEmployeesState> {
     _hasMore = true;
     _isLoadingMore = false;
     emit(const AdminEmployeesState.loading());
-    final result = await employeeRepo.getEmployees(
+    final result = await employeeRepo.getEmployeesPage(
       page: page,
       pageSize: pageSize,
     );
     result.when(
       success: (data) {
-        if (data.isEmpty || data.length < pageSize) {
+        final items = data.list;
+        totalCount = data.totalCount ?? items.length;
+        if (items.isEmpty || items.length < pageSize) {
           _hasMore = false;
         }
-        allEmployees = data;
+        allEmployees = items;
         safeEmit(
           AdminEmployeesState.success(
             employees: _filteredEmployees,
@@ -52,18 +55,20 @@ class AdminEmployeesCubit extends SafeCubit<AdminEmployeesState> {
     if (!_hasMore || _isLoadingMore) return;
     _isLoadingMore = true;
     final nextPage = _currentPage + 1;
-    final result = await employeeRepo.getEmployees(
+    final result = await employeeRepo.getEmployeesPage(
       page: nextPage,
       pageSize: pageSize,
     );
     result.when(
       success: (data) {
+        final items = data.list;
+        totalCount = data.totalCount ?? totalCount;
         _isLoadingMore = false;
-        if (data.isEmpty || data.length < pageSize) {
+        if (items.isEmpty || items.length < pageSize) {
           _hasMore = false;
         }
         _currentPage = nextPage;
-        allEmployees = [...allEmployees, ...data];
+        allEmployees = [...allEmployees, ...items];
         safeEmit(
           AdminEmployeesState.success(
             employees: _filteredEmployees,

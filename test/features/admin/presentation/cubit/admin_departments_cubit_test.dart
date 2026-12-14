@@ -6,6 +6,7 @@ import 'package:check_point_v2/features/admin/data/models/locations/customer_res
 import 'package:check_point_v2/features/admin/data/models/locations/department_request_model.dart';
 import 'package:check_point_v2/features/admin/data/models/locations/department_response_model.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/employee_model.dart';
+import 'package:check_point_v2/features/admin/data/models/employee/employees_response_model.dart';
 import 'package:check_point_v2/features/admin/data/models/account_requests/account_requests_response_model.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/add_employee_request_body.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/edit_employee_request_body.dart';
@@ -108,6 +109,12 @@ class _FakeEmployeeRepo implements AdminEmployeeRepo {
       canAddPlan: true,
     ),
   ];
+
+  @override
+  Future<ApiResult<EmployeesPageModel>> getEmployeesPage({
+    required int page,
+    required int pageSize,
+  }) async => const ApiResult.success(EmployeesPageModel());
 
   @override
   Future<ApiResult<List<EmployeeModel>>> getEmployeesInDepartment({

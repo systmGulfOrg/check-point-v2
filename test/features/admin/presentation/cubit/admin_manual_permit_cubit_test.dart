@@ -1,6 +1,7 @@
 import 'package:check_point_v2/core/network/api_failure.dart';
 import 'package:check_point_v2/core/network/api_result.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/employee_model.dart';
+import 'package:check_point_v2/features/admin/data/models/employee/employees_response_model.dart';
 import 'package:check_point_v2/features/admin/data/repos/admin_employee_repo.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/manual_permit/admin_manual_permit_cubit.dart';
 import 'package:check_point_v2/features/admin/presentation/cubit/manual_permit/admin_manual_permit_state.dart';
@@ -9,6 +10,12 @@ import 'package:check_point_v2/features/leaves/domain/repos/leaves_repo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeEmployeeRepo implements AdminEmployeeRepo {
+
+  @override
+  Future<ApiResult<EmployeesPageModel>> getEmployeesPage({
+    required int page,
+    required int pageSize,
+  }) async => const ApiResult.success(EmployeesPageModel());
   ApiResult<List<EmployeeModel>> employeesResult = const ApiResult.success(
     <EmployeeModel>[EmployeeModel(id: 'emp-1', name: 'Ahmed Ali')],
   );

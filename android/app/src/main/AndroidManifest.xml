@@ -17,7 +17,7 @@
         android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false">
         <!-- FCM: icon + channel used for notifications delivered while the app is
              in the background, so they match the in-app (foreground) ones. -->
         <meta-data
