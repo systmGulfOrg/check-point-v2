@@ -22,6 +22,8 @@ jobs:
   build-and-deploy:
     name: Fastlane Android Deployment
     runs-on: ubuntu-latest
+    env:
+      GOOGLE_PLAY_KEY_FILE: ${{ secrets.GOOGLE_PLAY_KEY_FILE }}
 
     steps:
       - name: Checkout repository
@@ -85,7 +87,7 @@ jobs:
           path: build/app/outputs/bundle/release/*.aab
 
       - name: Deploy with Fastlane
-        if: ${{ secrets.GOOGLE_PLAY_KEY_FILE != '' }}
+        if: ${{ env.GOOGLE_PLAY_KEY_FILE != '' }}
         env:
           GOOGLE_PLAY_KEY_FILE: ${{ secrets.GOOGLE_PLAY_KEY_FILE }}
         run: |
