@@ -114,22 +114,6 @@ class SupervisorMoreOptionsSheetWidget extends StatelessWidget {
                   },
                 ),
                 SupervisorMoreOptionWidget(
-                  icon: Icons.offline_pin_outlined,
-                  labelKey: 'offline.pendingVerificationTitle',
-                  subtitleKey: 'supervisor.more.offlineSubtitle',
-                  onTap: () {
-                    Navigator.pop(context);
-                    if (onPendingVerificationTap != null) {
-                      onPendingVerificationTap!();
-                    } else {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.pendingAttendanceVerification,
-                      );
-                    }
-                  },
-                ),
-                SupervisorMoreOptionWidget(
                   icon: Icons.home_work_outlined,
                   labelKey: 'supervisor.more.remoteWork',
                   subtitleKey: 'supervisor.more.remoteWorkSubtitle',

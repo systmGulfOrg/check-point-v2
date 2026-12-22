@@ -61,6 +61,7 @@ class LoginUseCase {
           labelOverrides: data.labelOverrides,
           features: data.features,
         );
+        await authSessionStorage.saveRefreshToken(data.refreshToken);
         await authSessionStorage.saveTrialInfo(
           tenantStatus: data.tenantStatus,
           trialEndsAt: data.trialEndsAt,

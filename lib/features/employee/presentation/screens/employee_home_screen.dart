@@ -305,14 +305,17 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                         profile?.shiftName ??
                         profile?.workPolicy?.name ??
                         'employee.home.defaultPolicy'.tr(context: context);
-                    final rawStart =
-                        profile?.todayWorkStart ??
-                        profile?.workPolicy?.workingHoursStart ??
-                        profile?.clockInTime;
-                    final rawEnd =
-                        profile?.todayWorkEnd ??
-                        profile?.workPolicy?.workingHoursEnd ??
-                        profile?.clockOutTime;
+                    final isFlexible = profile?.attendanceMode == 'flexible';
+                    final rawStart = isFlexible
+                        ? profile?.checkInWindowStart
+                        : profile?.todayWorkStart ??
+                            profile?.workPolicy?.workingHoursStart ??
+                            profile?.clockInTime;
+                    final rawEnd = isFlexible
+                        ? profile?.checkOutWindowEnd
+                        : profile?.todayWorkEnd ??
+                            profile?.workPolicy?.workingHoursEnd ??
+                            profile?.clockOutTime;
 
                     final policyText = AppDateFormatter.formatPolicySchedule(
                       policyName: policyName,
@@ -344,6 +347,9 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                             attendance?.dayHours,
                         workModeText: workMode.tr(context: context),
                         onToggleCheckInOut: _toggleCheckInOut,
+                        requiredWorkMinutes: profile?.requiredWorkMinutes,
+                        rawClockInTime: attendance?.clockInTime,
+                        workedMinutes: attendance?.workedMinutes,
                         isTodayHoliday: isTodayHoliday,
                         isTodayWeeklyOff: isTodayWeeklyOff,
                         hasTodayCustomerVisits: cubit.hasTodayCustomerVisits,

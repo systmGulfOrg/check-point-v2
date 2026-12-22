@@ -17,6 +17,7 @@ class AuthSessionStorage {
   static const userRolesKey = 'user_roles';
   static const permissionsKey = 'user_permissions';
   static const userImageUrlKey = 'user_image_url';
+  static const refreshTokenKey = 'refresh_token';
   static const biometricEnabledKey = 'biometric_login_enabled';
   static const biometricRoleKey = 'biometric_login_role';
   static const biometricTokenKey = 'biometric_login_token';
@@ -129,6 +130,11 @@ class AuthSessionStorage {
     return token;
   }
 
+  Future<void> saveRefreshToken(String? refreshToken) async {
+    if (refreshToken == null || refreshToken.isEmpty) return;
+    await secureStorage.write(key: refreshTokenKey, value: refreshToken);
+  }
+
   Future<String?> readUserId() => secureStorage.read(key: userIdKey);
 
   Future<String?> readEmployeeId() async {
@@ -195,7 +201,9 @@ class AuthSessionStorage {
   Future<bool> isCurrentRoleSupervisor() async {
     final activeRole = (await readUserRole())?.trim().toLowerCase();
     if (activeRole == 'supervisor') return true;
-    if (activeRole == 'admin' || activeRole == 'hr' || activeRole == 'employee') {
+    if (activeRole == 'admin' ||
+        activeRole == 'hr' ||
+        activeRole == 'employee') {
       return false;
     }
     final roles = await readUserRoles();
@@ -434,6 +442,7 @@ class AuthSessionStorage {
     _cachedFeatures.clear();
     AuthTokenInterceptor.updateToken(null);
     await secureStorage.delete(key: tokenKey);
+    await secureStorage.delete(key: refreshTokenKey);
     await secureStorage.delete(key: userIdKey);
     await secureStorage.delete(key: departmentIdKey);
     await secureStorage.delete(key: branchIdKey);

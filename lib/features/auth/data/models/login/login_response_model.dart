@@ -13,6 +13,7 @@ class LoginResponseModel {
     this.roles,
     this.permissions,
     this.token,
+    this.refreshToken,
     this.branchId,
     this.branchName,
     this.imageUrl,
@@ -32,6 +33,7 @@ class LoginResponseModel {
   final List<String>? roles;
   final List<String>? permissions;
   final String? token;
+  final String? refreshToken;
   final int? branchId;
   final String? branchName;
   final String? imageUrl;
@@ -62,4 +64,25 @@ class LoginResponseModel {
       _$LoginResponseModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$LoginResponseModelToJson(this);
+
+  LoginResponseModel copyWith({String? refreshToken}) => LoginResponseModel(
+    id: id,
+    employeeId: employeeId,
+    userName: userName,
+    name: name,
+    role: role,
+    roles: roles,
+    permissions: permissions,
+    token: token,
+    refreshToken: refreshToken ?? this.refreshToken,
+    branchId: branchId,
+    branchName: branchName,
+    imageUrl: imageUrl,
+    tenantStatus: tenantStatus,
+    trialEndsAt: trialEndsAt,
+    seatLimit: seatLimit,
+    orgModel: orgModel,
+    labelOverrides: labelOverrides,
+    features: features,
+  );
 }

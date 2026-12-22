@@ -6,7 +6,6 @@ import 'package:check_point_v2/core/core.dart';
 import 'package:check_point_v2/features/remote_work/presentation/cubit/remote_work_cubit.dart';
 import 'package:check_point_v2/features/supervisor/presentation/cubit/leave_requests/supervisor_leave_requests_cubit.dart';
 import 'package:check_point_v2/features/supervisor/presentation/cubit/leave_requests/supervisor_leave_requests_state.dart';
-import 'package:check_point_v2/features/supervisor/presentation/cubit/verification/pending_verification_cubit.dart';
 
 /// Supervisor shortcuts: team approvals first, then their own requests.
 class SupervisorRequestsQuickActionsWidget extends StatelessWidget {
@@ -16,7 +15,6 @@ class SupervisorRequestsQuickActionsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final storage = sl<AuthSessionStorage>();
     final hasLeave = storage.isFeatureEnabled('leave');
-    final hasOfflineSync = storage.isFeatureEnabled('attendance.offline_sync');
     final hasOvertime = storage.isFeatureEnabled('overtime');
     final hasRemoteWork = storage.isFeatureEnabled('remote_work');
 
@@ -26,12 +24,6 @@ class SupervisorRequestsQuickActionsWidget extends StatelessWidget {
         requests.where((r) => r.status?.toLowerCase() == 'pending').length,
       _ => 0,
     };
-
-    final verificationState = context.watch<PendingVerificationCubit>().state;
-    final pendingOffline = verificationState.maybeWhen(
-      loaded: (items) => items.length,
-      orElse: () => 0,
-    );
 
     final remoteWorkState = context.watch<RemoteWorkCubit>().state;
     final pendingRemoteWork = remoteWorkState.maybeWhen(
@@ -50,20 +42,6 @@ class SupervisorRequestsQuickActionsWidget extends StatelessWidget {
           badgeCount: pendingApprovals,
           onTap: () =>
               Navigator.pushNamed(context, AppRoutes.supervisorLeaveManagement),
-        ),
-      );
-    }
-
-    if (hasOfflineSync) {
-      tiles.add(
-        AppQuickActionTileWidget(
-          icon: Icons.offline_pin_outlined,
-          label: 'supervisor.home.quick.offline'.tr(context: context),
-          badgeCount: pendingOffline,
-          onTap: () => Navigator.pushNamed(
-            context,
-            AppRoutes.pendingAttendanceVerification,
-          ),
         ),
       );
     }

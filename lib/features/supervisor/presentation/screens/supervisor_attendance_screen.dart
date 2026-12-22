@@ -74,19 +74,6 @@ class _SupervisorAttendanceScreenState
                   Row(
                     children: [
                       const SupervisorAttendanceSiteRollCallButtonWidget(),
-                      IconButton(
-                        icon: const Icon(
-                          Icons.offline_pin_outlined,
-                          color: AppColors.brandPrimary,
-                        ),
-                        tooltip: 'offline.pendingVerificationTitle'.tr(
-                          context: context,
-                        ),
-                        onPressed: () => Navigator.pushNamed(
-                          context,
-                          AppRoutes.pendingAttendanceVerification,
-                        ),
-                      ),
                       Image.asset(
                         AppAssets.logo,
                         height: 32.h,

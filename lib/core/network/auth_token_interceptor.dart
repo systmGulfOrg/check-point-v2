@@ -5,9 +5,11 @@ import 'package:check_point_v2/core/app/app_config.dart';
 import 'package:check_point_v2/core/services/play_integrity_service.dart';
 
 class AuthTokenInterceptor extends Interceptor {
-  AuthTokenInterceptor({required this.secureStorage});
+  AuthTokenInterceptor({required this.secureStorage, Dio? refreshDio})
+    : _refreshDio = refreshDio;
 
   static const _tenantSlugKey = 'tenant_slug';
+  static const _refreshTokenKey = 'refresh_token';
 
   static const _tenantBlockedCodes = {
     'TENANT_SUSPENDED',
@@ -18,6 +20,8 @@ class AuthTokenInterceptor extends Interceptor {
   };
 
   final FlutterSecureStorage secureStorage;
+  Dio? _refreshDio;
+  Future<String?>? _refreshInFlight;
   static String? _inMemoryToken;
   static String? _inMemoryTenantSlug;
   static bool _isHandlingUnauthorized = false;
@@ -90,6 +94,7 @@ class AuthTokenInterceptor extends Interceptor {
     return lower.contains('/auth/login') ||
         lower.contains('/auth/device-transfer') ||
         lower.contains('/auth/devicetransfer') ||
+        lower.contains('/auth/refresh') ||
         lower.contains('/accountrequest') ||
         lower.contains('/account-requests') ||
         lower.contains('/public/');
@@ -124,8 +129,28 @@ class AuthTokenInterceptor extends Interceptor {
     final hadToken = authHeader is String && authHeader.isNotEmpty;
 
     if (_isTokenError(err)) {
+      if (hadToken && !_isAuthEntryEndpoint(err.requestOptions.path)) {
+        final refreshedToken = await _refreshAccessToken();
+        if (refreshedToken != null) {
+          try {
+            final retryOptions = err.requestOptions.copyWith(
+              headers: {
+                ...err.requestOptions.headers,
+                'Authorization': 'Bearer $refreshedToken',
+              },
+            );
+            final response = await _refreshClient.fetch<dynamic>(retryOptions);
+            handler.resolve(response);
+            return;
+          } on DioException {
+            // The refresh token may be revoked, so continue to sign out.
+          }
+        }
+      }
+
       _inMemoryToken = null;
       await secureStorage.delete(key: AppConfig.authTokenKey);
+      await secureStorage.delete(key: _refreshTokenKey);
 
       if (hadToken &&
           !_isAuthEntryEndpoint(err.requestOptions.path) &&
@@ -143,5 +168,59 @@ class AuthTokenInterceptor extends Interceptor {
     }
 
     handler.next(err);
+  }
+
+  Dio get _refreshClient =>
+      _refreshDio ??= Dio(BaseOptions(baseUrl: AppConfig.baseUrl));
+
+  Future<String?> _refreshAccessToken() {
+    final inFlight = _refreshInFlight;
+    if (inFlight != null) return inFlight;
+
+    final future = _performRefresh();
+    _refreshInFlight = future;
+    return future.whenComplete(() => _refreshInFlight = null);
+  }
+
+  Future<String?> _performRefresh() async {
+    final refreshToken = await secureStorage.read(key: _refreshTokenKey);
+    if (refreshToken == null || refreshToken.isEmpty) return null;
+
+    try {
+      final tenantSlug = await secureStorage.read(key: _tenantSlugKey);
+      final response = await _refreshClient.post<Map<String, dynamic>>(
+        '/api/v2/auth/refresh',
+        data: {'refreshToken': refreshToken},
+        options: Options(
+          headers: {
+            if (tenantSlug != null && tenantSlug.isNotEmpty)
+              'X-Tenant-Slug': tenantSlug,
+          },
+        ),
+      );
+      final payload = response.data?['value'];
+      if (payload is! Map) return null;
+      final accessToken = payload['token'];
+      final rotatedRefreshToken = payload['refreshToken'];
+      if (accessToken is! String ||
+          accessToken.isEmpty ||
+          rotatedRefreshToken is! String ||
+          rotatedRefreshToken.isEmpty) {
+        return null;
+      }
+
+      _inMemoryToken = accessToken;
+      await secureStorage.write(
+        key: AppConfig.authTokenKey,
+        value: accessToken,
+      );
+      await secureStorage.write(
+        key: _refreshTokenKey,
+        value: rotatedRefreshToken,
+      );
+      return accessToken;
+    } on DioException {
+      return null;
+    }
   }
 }

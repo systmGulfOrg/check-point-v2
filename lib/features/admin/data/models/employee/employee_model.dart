@@ -41,6 +41,12 @@ class EmployeeModel {
     this.todayAllowedDelayTime,
     this.clockInTime,
     this.clockOutTime,
+    this.attendanceMode,
+    this.checkInWindowStart,
+    this.checkInWindowEnd,
+    this.checkOutWindowStart,
+    this.checkOutWindowEnd,
+    this.requiredWorkMinutes,
     this.area,
     this.leaveBalance,
     this.directManagerId,
@@ -121,6 +127,12 @@ class EmployeeModel {
   final String? clockInTime;
   @JsonKey(fromJson: legacyApiValueToString)
   final String? clockOutTime;
+  final String? attendanceMode;
+  final String? checkInWindowStart;
+  final String? checkInWindowEnd;
+  final String? checkOutWindowStart;
+  final String? checkOutWindowEnd;
+  final int? requiredWorkMinutes;
   final String? area;
   final int? leaveBalance;
   final String? directManagerId;

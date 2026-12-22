@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' hide Headers;
 import 'package:retrofit/retrofit.dart';
 
 import 'package:check_point_v2/core/core.dart';
@@ -19,7 +19,10 @@ abstract class AuthApiService {
   factory AuthApiService(Dio dio, {String? baseUrl}) = _AuthApiService;
 
   @POST(ApiConstants.login)
-  Future<LoginResultModel> login(@Body() LoginRequestModel request);
+  @Headers(<String, dynamic>{'X-Checkpoint-Session': 'rotating-v2'})
+  Future<HttpResponse<LoginResultModel>> login(
+    @Body() LoginRequestModel request,
+  );
 
   @POST("/api/Auth/DeviceTransferRequest")
   Future<ResultModel> requestDeviceTransfer(@Body() LoginRequestModel request);

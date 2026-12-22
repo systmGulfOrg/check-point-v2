@@ -33,22 +33,28 @@ class AuthRepoImpl implements AuthRepo {
   Future<ApiResult<LoginResponseModel>> login(LoginRequestModel request) async {
     try {
       final response = await api.login(request);
-      final user = response.value;
-      if (response.isSuccess != true || user == null) {
+      final user = response.data.value;
+      final refreshToken = response.response.headers.value(
+        'x-checkpoint-refresh-token',
+      );
+      final enrichedUser = refreshToken == null || refreshToken.isEmpty
+          ? user
+          : user?.copyWith(refreshToken: refreshToken);
+      if (response.data.isSuccess != true || enrichedUser == null) {
         return ApiResult.failure(
           ApiFailureMapper.fromMessages(
-            response.errors,
+            response.data.errors,
             fallbackMessageKey: 'errors.invalidCredentials',
           ),
         );
       }
-      final token = user.token;
+      final token = enrichedUser.token;
       if (token == null || token.isEmpty) {
         return ApiResult.failure(
           const ApiFailure(messageKey: 'errors.invalidCredentials'),
         );
       }
-      return ApiResult.success(user);
+      return ApiResult.success(enrichedUser);
     } catch (error) {
       return ApiResult.failure(ApiFailureMapper.map(error));
     }

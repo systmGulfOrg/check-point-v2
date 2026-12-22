@@ -6,6 +6,7 @@ import 'employee_live_clock_widget.dart';
 import 'employee_today_action_widget.dart';
 import 'employee_today_status_row_widget.dart';
 import 'employee_today_times_row_widget.dart';
+import 'employee_work_hours_progress_widget.dart';
 
 /// The home screen's main card: today's status, the clock, the one attendance
 /// action, and today's check-in, check-out and worked hours.
@@ -20,6 +21,9 @@ class EmployeeTodayCardWidget extends StatelessWidget {
     required this.workedHours,
     required this.workModeText,
     required this.onToggleCheckInOut,
+    this.requiredWorkMinutes,
+    this.rawClockInTime,
+    this.workedMinutes,
     this.isTodayHoliday = false,
     this.isTodayWeeklyOff = false,
     this.hasTodayCustomerVisits = false,
@@ -37,6 +41,9 @@ class EmployeeTodayCardWidget extends StatelessWidget {
   final String? workedHours;
   final String workModeText;
   final VoidCallback onToggleCheckInOut;
+  final int? requiredWorkMinutes;
+  final String? rawClockInTime;
+  final int? workedMinutes;
   final bool isTodayHoliday;
   final bool isTodayWeeklyOff;
   final bool hasTodayCustomerVisits;
@@ -76,6 +83,13 @@ class EmployeeTodayCardWidget extends StatelessWidget {
             style: AppTextStyles.font12Regular.copyWith(
               color: AppColors.brandPrimaryDark,
             ),
+          ),
+          EmployeeWorkHoursProgressWidget(
+            requiredWorkMinutes: requiredWorkMinutes,
+            isCheckedIn: isCheckedIn,
+            hasCheckedOut: hasCheckedOut,
+            clockInTime: rawClockInTime,
+            workedMinutes: workedMinutes,
           ),
           if (showsAction) ...[
             hSpace(16),

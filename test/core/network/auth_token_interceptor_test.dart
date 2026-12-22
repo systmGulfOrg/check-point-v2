@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +59,53 @@ class _MemorySecureStorage extends FlutterSecureStorage {
 class _NoopErrorHandler extends ErrorInterceptorHandler {
   @override
   void next(DioException err) {}
+}
+
+class _CapturingErrorHandler extends ErrorInterceptorHandler {
+  Response<dynamic>? resolved;
+  DioException? forwarded;
+
+  @override
+  void resolve(Response<dynamic> response) => resolved = response;
+
+  @override
+  void next(DioException err) => forwarded = err;
+}
+
+class _RefreshAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.uri.path == '/api/v2/auth/refresh') {
+      return ResponseBody.fromString(
+        jsonEncode({
+          'value': {
+            'token': 'fresh-jwt-token',
+            'refreshToken': 'rotated-refresh-token',
+          },
+        }),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
+    return ResponseBody.fromString(
+      jsonEncode({
+        'ok': options.headers['Authorization'] == 'Bearer fresh-jwt-token',
+      }),
+      options.headers['Authorization'] == 'Bearer fresh-jwt-token' ? 200 : 401,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }
 
 void main() {
@@ -188,6 +238,45 @@ void main() {
       );
       expect(calls, 1);
       expect(storage.values.containsKey(AppConfig.authTokenKey), isFalse);
+    },
+  );
+
+  test(
+    'rotates an expired access token and retries the original request',
+    () async {
+      storage.values['refresh_token'] = 'old-refresh-token';
+      final refreshDio = Dio(BaseOptions(baseUrl: 'https://mockserver'))
+        ..httpClientAdapter = _RefreshAdapter();
+      interceptor = AuthTokenInterceptor(
+        secureStorage: storage,
+        refreshDio: refreshDio,
+      );
+      final handler = _CapturingErrorHandler();
+
+      final request = RequestOptions(
+        baseUrl: 'https://mockserver',
+        path: '/api/v2/supervisor/home',
+        headers: {'Authorization': 'Bearer active-jwt-token'},
+      );
+      await interceptor.onError(
+        DioException(
+          requestOptions: request,
+          type: DioExceptionType.badResponse,
+          response: Response(
+            requestOptions: request,
+            statusCode: 401,
+            data: {
+              'errors': ['Invalid or expired token'],
+            },
+          ),
+        ),
+        handler,
+      );
+
+      expect(handler.resolved?.statusCode, 200);
+      expect(storage.values[AppConfig.authTokenKey], 'fresh-jwt-token');
+      expect(storage.values['refresh_token'], 'rotated-refresh-token');
+      expect(handler.forwarded, isNull);
     },
   );
 }

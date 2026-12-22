@@ -99,7 +99,16 @@ Future<({String route, String? messageKey})> _resolveInitialRoute() async {
       };
       return (route: targetRoute, messageKey: null);
     }
-    await sessionStorage.clear();
+    // Keep the refresh token and let the first authenticated request rotate
+    // the expired access token. Clearing here caused users to see a misleading
+    // invalid-credentials screen every time the short access token expired.
+    final role = await sessionStorage.readUserRole();
+    final targetRoute = switch (role?.toLowerCase()) {
+      'admin' => AppRoutes.admin,
+      'supervisor' => AppRoutes.supervisor,
+      _ => AppRoutes.employee,
+    };
+    return (route: targetRoute, messageKey: null);
   }
 
   try {

@@ -20,6 +20,7 @@ LoginResponseModel _$LoginResponseModelFromJson(Map<String, dynamic> json) =>
           ?.map((e) => e as String)
           .toList(),
       token: json['token'] as String?,
+      refreshToken: json['refreshToken'] as String?,
       branchId: (json['branchId'] as num?)?.toInt(),
       branchName: json['branchName'] as String?,
       imageUrl: json['imageUrl'] as String?,
@@ -45,6 +46,7 @@ Map<String, dynamic> _$LoginResponseModelToJson(LoginResponseModel instance) =>
       'roles': instance.roles,
       'permissions': instance.permissions,
       'token': instance.token,
+      'refreshToken': instance.refreshToken,
       'branchId': instance.branchId,
       'branchName': instance.branchName,
       'imageUrl': instance.imageUrl,
