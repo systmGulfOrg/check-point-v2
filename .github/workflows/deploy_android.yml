@@ -51,6 +51,16 @@ jobs:
         run: |
           echo "${{ secrets.ENV_FILE_BASE64 }}" | base64 --decode > .env
 
+      - name: Restore Android release signing
+        env:
+          ANDROID_KEY_PROPERTIES_BASE64: ${{ secrets.ANDROID_KEY_PROPERTIES_BASE64 }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEY_PROPERTIES_BASE64"
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          echo "$ANDROID_KEY_PROPERTIES_BASE64" | base64 --decode > android/key.properties
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/checkpoint-upload-key.jks
+
       - name: Install Dependencies
         run: |
           flutter pub get
@@ -75,7 +85,7 @@ jobs:
           path: build/app/outputs/bundle/release/*.aab
 
       - name: Deploy with Fastlane
-        if: ${{ env.GOOGLE_PLAY_KEY_FILE != '' }}
+        if: ${{ secrets.GOOGLE_PLAY_KEY_FILE != '' }}
         env:
           GOOGLE_PLAY_KEY_FILE: ${{ secrets.GOOGLE_PLAY_KEY_FILE }}
         run: |
