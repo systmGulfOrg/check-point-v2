@@ -2159,5 +2159,23 @@
   "points.cancelReason.attendanceEdited": "أُلغيت: تم تصحيح الحضور",
   "points.cancelReason.other": "أُلغيت بواسطة النظام",
   "admin.pendingDevices.title": "الأجهزة المعلقة",
-  "admin.attendance.loadMore": "تحميل المزيد"
+  "admin.attendance.loadMore": "تحميل المزيد",
+  "admin.employeeHr.title": "ملف شؤون الموظف",
+  "admin.employeeHr.employmentArrangement": "نظام التوظيف",
+  "admin.employeeHr.fullTime": "دوام كامل",
+  "admin.employeeHr.partTime": "دوام جزئي",
+  "admin.employeeHr.withoutContract": "بدون عقد",
+  "admin.employeeHr.insurance": "التأمينات",
+  "admin.employeeHr.medicalInsurance": "التأمين الطبي",
+  "admin.employeeHr.socialInsurance": "التأمينات الاجتماعية",
+  "admin.employeeHr.employeeDocuments": "مستندات الموظف المستلمة",
+  "admin.employeeHr.idCard": "صورة البطاقة الشخصية",
+  "admin.employeeHr.birthCertificate": "شهادة الميلاد",
+  "admin.employeeHr.graduationCertificate": "شهادة التخرج",
+  "admin.employeeHr.sentDocuments": "المستندات المرسلة للموظف",
+  "admin.employeeHr.jobOffer": "عرض العمل",
+  "admin.employeeHr.jobRole": "الوصف الوظيفي",
+  "admin.employeeHr.companyPolicy": "اللائحة",
+  "admin.employeeHr.nda": "اتفاقية عدم الإفصاح NDA"
+  ,"admin.employeeHr.none": "لا يوجد"
 }

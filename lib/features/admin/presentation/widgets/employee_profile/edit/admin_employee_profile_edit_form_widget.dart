@@ -10,6 +10,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:check_point_v2/core/core.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/edit_employee_request_body.dart';
 import 'package:check_point_v2/features/admin/data/models/employee/employee_model.dart';
+import 'package:check_point_v2/features/admin/data/models/employee/employee_hr_profile.dart';
 import 'package:check_point_v2/features/admin/data/models/locations/branch_response_model.dart';
 import 'package:check_point_v2/features/admin/data/models/locations/department_response_model.dart';
 import 'package:check_point_v2/features/admin/data/repos/admin_permissions_repo.dart';
@@ -24,6 +25,7 @@ import 'package:check_point_v2/features/admin/presentation/widgets/admin_employe
 import 'package:check_point_v2/features/admin/presentation/widgets/admin_permissions_picker_dialog_widget.dart';
 import 'package:check_point_v2/features/admin/presentation/widgets/admin_wizard_field_widget.dart';
 import '../admin_employee_profile_info_card_widget.dart';
+import 'admin_employee_hr_profile_widget.dart';
 
 class AdminEmployeeProfileEditFormWidget extends StatefulWidget {
   const AdminEmployeeProfileEditFormWidget({
@@ -67,6 +69,7 @@ class _AdminEmployeeProfileEditFormWidgetState
   String? _selectedRemoteWorkPolicyId;
   late bool _canAddAttendance;
   late bool _canAddPlan;
+  late EmployeeHrProfile _hrProfile;
 
   late final Set<String> _selectedRoles;
   final Set<String> _selectedPermissions = {};
@@ -100,6 +103,7 @@ class _AdminEmployeeProfileEditFormWidgetState
     _selectedRemoteWorkPolicyId = emp.remoteWorkPolicyId;
     _canAddAttendance = emp.canAddAttendance ?? true;
     _canAddPlan = emp.canAddPlan ?? true;
+    _hrProfile = emp.hrProfile;
 
     _selectedRoles = emp.allRoles.toSet();
     if (_selectedRoles.isEmpty) _selectedRoles.add('Employee');
@@ -234,6 +238,10 @@ class _AdminEmployeeProfileEditFormWidgetState
             : 'Employee',
         roles: _selectedRoles.toList(),
         customPermissions: _selectedPermissions.toList(),
+        customFields: {
+          ...?widget.employee.customFields,
+          'hrProfile': _hrProfile.toJson(),
+        },
         canAddAttendance: _canAddAttendance,
         canAddPlan: _canAddPlan,
       );
@@ -476,6 +484,18 @@ class _AdminEmployeeProfileEditFormWidgetState
                     color: AppColors.placeholder,
                   ),
                 ),
+              ),
+            ],
+          ),
+          hSpace(16),
+
+          AdminEmployeeProfileInfoCardWidget(
+            title: 'admin.employeeHr.title'.tr(context: context),
+            icon: Icons.assignment_ind_outlined,
+            children: [
+              AdminEmployeeHrProfileWidget(
+                profile: _hrProfile,
+                onChanged: (profile) => setState(() => _hrProfile = profile),
               ),
             ],
           ),

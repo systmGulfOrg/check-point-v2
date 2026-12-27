@@ -1,6 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:check_point_v2/core/core.dart';
 import 'employee_holiday_models.dart';
+import 'employee_hr_profile.dart';
 import 'employee_work_policy_model.dart';
 
 part 'employee_model.g.dart';
@@ -176,6 +177,9 @@ class EmployeeModel {
   final List<dynamic>? documents;
   final Map<String, dynamic>? customFields;
   final String? deletedAt;
+
+  EmployeeHrProfile get hrProfile =>
+      EmployeeHrProfile.fromCustomFields(customFields);
 
   String? get resolvedDirectManagerId => directManagerId ?? managerId;
   String? get resolvedDirectManagerName => directManagerName ?? managerName;

@@ -2164,5 +2164,23 @@
   "points.admin.invalidThresholds": "Thresholds must strictly increase (Bronze < Silver < Gold < Diamond)",
   "points.admin.invalidNumber": "Enter a valid number",
   "admin.pendingDevices.title": "Pending Devices",
-  "admin.attendance.loadMore": "Load More"
+  "admin.attendance.loadMore": "Load More",
+  "admin.employeeHr.title": "HR profile",
+  "admin.employeeHr.employmentArrangement": "Employment arrangement",
+  "admin.employeeHr.fullTime": "Full time",
+  "admin.employeeHr.partTime": "Part time",
+  "admin.employeeHr.withoutContract": "Without contract",
+  "admin.employeeHr.insurance": "Insurance",
+  "admin.employeeHr.medicalInsurance": "Medical insurance",
+  "admin.employeeHr.socialInsurance": "Social insurance",
+  "admin.employeeHr.employeeDocuments": "Employee documents received",
+  "admin.employeeHr.idCard": "National ID card",
+  "admin.employeeHr.birthCertificate": "Birth certificate",
+  "admin.employeeHr.graduationCertificate": "Graduation certificate",
+  "admin.employeeHr.sentDocuments": "Documents sent to employee",
+  "admin.employeeHr.jobOffer": "Job offer",
+  "admin.employeeHr.jobRole": "Job role",
+  "admin.employeeHr.companyPolicy": "Company policy",
+  "admin.employeeHr.nda": "NDA"
+  ,"admin.employeeHr.none": "None"
 }

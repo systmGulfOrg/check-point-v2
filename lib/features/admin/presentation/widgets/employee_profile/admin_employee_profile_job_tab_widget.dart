@@ -128,8 +128,85 @@ class AdminEmployeeProfileJobTabWidget extends StatelessWidget {
                 ),
             ],
           ),
+          AdminEmployeeProfileInfoCardWidget(
+            title: 'admin.employeeHr.title'.tr(context: context),
+            icon: Icons.assignment_ind_outlined,
+            children: [
+              AdminEmployeeProfileInfoRowWidget(
+                label: 'admin.employeeHr.employmentArrangement'.tr(
+                  context: context,
+                ),
+                value: switch (employee.hrProfile.employmentArrangement) {
+                  'PART_TIME' => 'admin.employeeHr.partTime'.tr(
+                    context: context,
+                  ),
+                  'WITHOUT_CONTRACT' => 'admin.employeeHr.withoutContract'.tr(
+                    context: context,
+                  ),
+                  _ => 'admin.employeeHr.fullTime'.tr(context: context),
+                },
+                icon: Icons.badge_outlined,
+              ),
+              AdminEmployeeProfileInfoRowWidget(
+                label: 'admin.employeeHr.insurance'.tr(context: context),
+                value: [
+                  if (employee.hrProfile.medicalInsurance)
+                    'admin.employeeHr.medicalInsurance'.tr(context: context),
+                  if (employee.hrProfile.socialInsurance)
+                    'admin.employeeHr.socialInsurance'.tr(context: context),
+                ].join('، ').isEmpty
+                    ? 'admin.employeeHr.none'.tr(context: context)
+                    : [
+                        if (employee.hrProfile.medicalInsurance)
+                          'admin.employeeHr.medicalInsurance'.tr(
+                            context: context,
+                          ),
+                        if (employee.hrProfile.socialInsurance)
+                          'admin.employeeHr.socialInsurance'.tr(
+                            context: context,
+                          ),
+                      ].join('، '),
+                icon: Icons.health_and_safety_outlined,
+              ),
+              AdminEmployeeProfileInfoRowWidget(
+                label: 'admin.employeeHr.employeeDocuments'.tr(
+                  context: context,
+                ),
+                value: _receivedDocuments(context).join('، ').isEmpty
+                    ? 'admin.employeeHr.none'.tr(context: context)
+                    : _receivedDocuments(context).join('، '),
+                icon: Icons.folder_outlined,
+              ),
+              AdminEmployeeProfileInfoRowWidget(
+                label: 'admin.employeeHr.sentDocuments'.tr(context: context),
+                value: _sentDocuments(context).join('، ').isEmpty
+                    ? 'admin.employeeHr.none'.tr(context: context)
+                    : _sentDocuments(context).join('، '),
+                icon: Icons.outbox_outlined,
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  List<String> _receivedDocuments(BuildContext context) => [
+    if (employee.hrProfile.idCard)
+      'admin.employeeHr.idCard'.tr(context: context),
+    if (employee.hrProfile.birthCertificate)
+      'admin.employeeHr.birthCertificate'.tr(context: context),
+    if (employee.hrProfile.graduationCertificate)
+      'admin.employeeHr.graduationCertificate'.tr(context: context),
+  ];
+
+  List<String> _sentDocuments(BuildContext context) => [
+    if (employee.hrProfile.jobOffer)
+      'admin.employeeHr.jobOffer'.tr(context: context),
+    if (employee.hrProfile.jobRole)
+      'admin.employeeHr.jobRole'.tr(context: context),
+    if (employee.hrProfile.companyPolicy)
+      'admin.employeeHr.companyPolicy'.tr(context: context),
+    if (employee.hrProfile.nda) 'admin.employeeHr.nda'.tr(context: context),
+  ];
 }

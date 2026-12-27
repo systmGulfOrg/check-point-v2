@@ -58,6 +58,7 @@ class EditEmployeeRequestBody {
     this.documents,
     this.imageUrl,
     this.customPermissions,
+    this.customFields,
     this.employmentType,
   });
 
@@ -69,6 +70,7 @@ class EditEmployeeRequestBody {
   final String? mobileId;
   final String? imageUrl;
   final List<String>? customPermissions;
+  final Map<String, dynamic>? customFields;
   final String? employmentType;
   final String? role;
   final List<String>? roles;
